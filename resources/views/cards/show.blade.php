@@ -157,6 +157,47 @@
                 padding: 14px 4px;
             }
         }
+
+        
+/* Social Links Section */
+.social-links {
+    margin: 26px 0;
+}
+
+.social-links h2 {
+    margin: 0 0 14px;
+    font-size: 17px;
+    color: #1e293b;
+    text-align: center;
+}
+
+.social-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #f8fafc;
+    color: #1e293b;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    transition: background 0.2s;
+}
+
+.social-link:hover {
+    background: #e0eaff;
+}
+
+.social-link .arrow {
+    color: #64748b;
+    flex-shrink: 0;
+}
+
     </style>
 </head>
 <body>
@@ -250,6 +291,43 @@
         @endif
 
     </section>
+
+    
+<!-- Social Links -->
+@if($card->socialLinks->isNotEmpty())
+    <section class="social-links">
+        <h2>Connect With Me</h2>
+
+        @foreach($card->socialLinks as $link)
+            @php
+                $scheme = strtolower(
+                    parse_url($link->url, PHP_URL_SCHEME) ?? ''
+                );
+
+                $safeUrl = filter_var(
+                    $link->url,
+                    FILTER_VALIDATE_URL
+                ) && in_array($scheme, ['http', 'https'], true);
+            @endphp
+
+            @if($safeUrl)
+                <a
+                    class="social-link"
+                    href="{{ $link->url }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    <span>
+                        {{ $link->label ?: ucfirst($link->platform) }}
+                    </span>
+
+                    <span class="arrow">↗</span>
+                </a>
+            @endif
+        @endforeach
+    </section>
+@endif
+
 
     <!-- Download Contact -->
     <a

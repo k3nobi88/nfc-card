@@ -120,4 +120,50 @@ class PublicCardTest extends TestCase
             ->assertSee('&lt;script&gt;', false)
             ->assertDontSee('<script>', false);
     }
+
+    
+public function test_public_profile_shows_only_active_social_links_in_order(): void
+{
+    $user = User::factory()->create();
+
+    $card = $user->digitalCards()->create([
+        'slug' => 'social-demo',
+        'display_name' => 'Social Demo',
+        'is_active' => true,
+    ]);
+
+    $card->socialLinks()->create([
+        'platform' => 'linkedin',
+        'label' => 'LinkedIn Demo',
+        'url' => 'https://linkedin.com',
+        'sort_order' => 2,
+        'is_active' => true,
+    ]);
+
+    $card->socialLinks()->create([
+        'platform' => 'instagram',
+        'label' => 'Instagram Demo',
+        'url' => 'https://instagram.com',
+        'sort_order' => 1,
+        'is_active' => true,
+    ]);
+
+    $card->socialLinks()->create([
+        'platform' => 'tiktok',
+        'label' => 'Hidden TikTok',
+        'url' => 'https://tiktok.com',
+        'sort_order' => 3,
+        'is_active' => false,
+    ]);
+
+    $this->get('/cards/social-demo')
+        ->assertOk()
+        ->assertSeeInOrder([
+            'Instagram Demo',
+            'LinkedIn Demo',
+        ])
+        ->assertDontSee('Hidden TikTok')
+        ->assertSee('Connect With Me');
+}
+
 }
