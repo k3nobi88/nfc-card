@@ -1,8 +1,29 @@
+
 <?php
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\DigitalCardController;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+// Public authentication routes
+Route::middleware('throttle:5,1')->group(function () {
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/login', [AuthController::class, 'login']);
+});
+
+// Protected API routes
+Route::middleware('auth:sanctum')->group(function () {
+
+    // Get authenticated user
+    Route::get('/user', function (Request $request) {
+        return $request->user();
+    });
+
+    // Logout
+    Route::post('/logout', [AuthController::class, 'logout']);
+
+    // Digital Business Card CRUD
+    Route::apiResource('digital-cards', DigitalCardController::class);
+
+});
