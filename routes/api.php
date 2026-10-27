@@ -5,6 +5,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DigitalCardController;
+use App\Http\Controllers\Api\VCardController;
+
+// Public vCard download
+Route::get('/cards/{slug}/vcard', [VCardController::class, 'download'])
+    ->name('cards.vcard');
 
 // Public authentication routes
 Route::middleware('throttle:5,1')->group(function () {
