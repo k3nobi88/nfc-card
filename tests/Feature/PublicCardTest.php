@@ -1,0 +1,123 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class PublicCardTest extends TestCase
+{
+    use RefreshDatabase;
+
+    // Test active digital card profile
+    public function test_active_card_profile_can_be_viewed(): void
+    {
+        $user = User::factory()->create();
+
+        $user->digitalCards()->create([
+            'slug' => 'john-doe',
+            'display_name' => 'John Doe',
+            'job_title' => 'Software Developer',
+            'company' => 'Tech Company',
+            'bio' => 'Passionate about technology.',
+            'contact_email' => 'john@example.com',
+            'phone' => '0123456789',
+            'website' => 'https://example.com',
+            'is_active' => true,
+        ]);
+
+        $response = $this->get('/cards/john-doe');
+
+        $response->assertOk()
+            ->assertViewIs('cards.show')
+            ->assertSeeText('John Doe')
+            ->assertSeeText('Software Developer')
+            ->assertSeeText('Tech Company')
+            ->assertSeeText('Passionate about technology.')
+            ->assertSee('john@example.com')
+            ->assertSee('0123456789')
+            ->assertSee('https://example.com');
+    }
+
+    // Test Save Contact and QR Code links
+    public function test_profile_contains_vcard_and_qrcode_links(): void
+    {
+        $user = User::factory()->create();
+
+        $user->digitalCards()->create([
+            'slug' => 'jane-doe',
+            'display_name' => 'Jane Doe',
+            'is_active' => true,
+        ]);
+
+        $response = $this->get('/cards/jane-doe');
+
+        $response->assertOk()
+            ->assertSee(
+                route('cards.vcard', ['slug' => 'jane-doe']),
+                false
+            )
+            ->assertSee(
+                route('cards.qrcode', ['slug' => 'jane-doe']),
+                false
+            )
+            ->assertSeeText('Save Contact');
+    }
+
+    // Test inactive cards cannot be viewed
+    public function test_inactive_card_returns_404(): void
+    {
+        $user = User::factory()->create();
+
+        $user->digitalCards()->create([
+            'slug' => 'inactive-card',
+            'display_name' => 'Inactive User',
+            'is_active' => false,
+        ]);
+
+        $this->get('/cards/inactive-card')
+            ->assertNotFound();
+    }
+
+    // Test unknown card slug
+    public function test_nonexistent_card_returns_404(): void
+    {
+        $this->get('/cards/unknown-card')
+            ->assertNotFound();
+    }
+
+    // Test guests can view public cards
+    public function test_guest_can_view_public_profile(): void
+    {
+        $user = User::factory()->create();
+
+        $user->digitalCards()->create([
+            'slug' => 'public-user',
+            'display_name' => 'Public User',
+            'is_active' => true,
+        ]);
+
+        $this->get('/cards/public-user')
+            ->assertOk()
+            ->assertSeeText('Public User');
+    }
+
+    // Test user content is safely escaped
+    public function test_profile_escapes_unsafe_html(): void
+    {
+        $user = User::factory()->create();
+
+        $user->digitalCards()->create([
+            'slug' => 'safe-card',
+            'display_name' => 'Safe User',
+            'bio' => '<script>alert("test")</script>',
+            'is_active' => true,
+        ]);
+
+        $this->get('/cards/safe-card')
+            ->assertOk()
+            ->assertSee('&lt;script&gt;', false)
+            ->assertDontSee('<script>', false);
+    }
+}
