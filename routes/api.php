@@ -6,10 +6,15 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DigitalCardController;
 use App\Http\Controllers\Api\VCardController;
+use App\Http\Controllers\Api\QrCodeController;
 
 // Public vCard download
 Route::get('/cards/{slug}/vcard', [VCardController::class, 'download'])
     ->name('cards.vcard');
+
+// Public QR Code generation
+Route::get('/cards/{slug}/qrcode', [QrCodeController::class, 'generate'])
+    ->name('cards.qrcode');
 
 // Public authentication routes
 Route::middleware('throttle:5,1')->group(function () {
