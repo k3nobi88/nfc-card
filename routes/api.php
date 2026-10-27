@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\DigitalCardController;
 use App\Http\Controllers\Api\VCardController;
 use App\Http\Controllers\Api\QrCodeController;
 use App\Http\Controllers\Api\SocialLinkController;
+use App\Http\Controllers\Api\CustomLinkController;
 
 // Public vCard download
 Route::get('/cards/{slug}/vcard', [VCardController::class, 'download'])
@@ -38,5 +39,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Social Links CRUD API
     Route::apiResource('digital-cards.social-links', SocialLinkController::class);
+
+    // Custom Links CRUD API
+    Route::apiResource('digital-cards.custom-links', CustomLinkController::class);
 
 });

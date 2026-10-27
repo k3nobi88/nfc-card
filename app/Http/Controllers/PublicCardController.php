@@ -14,16 +14,21 @@ class PublicCardController extends Controller
             ->where('is_active', true)
             ->firstOrFail();
 
-        // Load active social links in display order
+        // Load active social links and custom links
         $card->load([
             'socialLinks' => function ($query) {
                 $query->where('is_active', true)
                     ->orderBy('sort_order')
                     ->orderBy('id');
             },
+
+            'customLinks' => function ($query) {
+                $query->where('is_active', true)
+                    ->orderBy('sort_order')
+                    ->orderBy('id');
+            },
         ]);
 
-        // Display the public profile
         return view('cards.show', [
             'card' => $card,
         ]);

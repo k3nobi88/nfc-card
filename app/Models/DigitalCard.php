@@ -39,4 +39,9 @@ class DigitalCard extends Model
     {
         return $this->hasMany(SocialLink::class)->orderBy('sort_order');
     }
+
+    public function customLinks(): HasMany
+    {
+        return $this->hasMany(CustomLink::class)->orderBy('sort_order');
+    }
 }

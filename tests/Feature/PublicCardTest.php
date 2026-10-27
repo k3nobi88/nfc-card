@@ -166,4 +166,51 @@ public function test_public_profile_shows_only_active_social_links_in_order(): v
         ->assertSee('Connect With Me');
 }
 
+
+public function test_public_profile_shows_only_active_custom_links_in_order(): void
+{
+    $user = User::factory()->create();
+
+    $card = $user->digitalCards()->create([
+        'slug' => 'custom-demo',
+        'display_name' => 'Custom Demo',
+        'is_active' => true,
+    ]);
+
+    $card->customLinks()->create([
+        'title' => 'Book Appointment',
+        'description' => 'Schedule a meeting',
+        'url' => 'https://example.com/booking',
+        'sort_order' => 2,
+        'is_active' => true,
+    ]);
+
+    $card->customLinks()->create([
+        'title' => 'My Portfolio',
+        'description' => 'View my projects',
+        'url' => 'https://example.com/portfolio',
+        'sort_order' => 1,
+        'is_active' => true,
+    ]);
+
+    $card->customLinks()->create([
+        'title' => 'Hidden Website',
+        'url' => 'https://example.com/hidden',
+        'sort_order' => 3,
+        'is_active' => false,
+    ]);
+
+    $this->get('/cards/custom-demo')
+        ->assertOk()
+        ->assertSeeInOrder([
+            'My Portfolio',
+            'Book Appointment',
+        ])
+        ->assertSeeText('View my projects')
+        ->assertSeeText('Schedule a meeting')
+        ->assertDontSee('Hidden Website')
+        ->assertSeeText('My Links');
+}
+
+
 }

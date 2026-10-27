@@ -198,6 +198,62 @@
     flex-shrink: 0;
 }
 
+
+/* Custom Links Section */
+.custom-links {
+    margin: 26px 0;
+}
+
+.custom-links h2 {
+    margin: 0 0 14px;
+    font-size: 17px;
+    color: #1e293b;
+    text-align: center;
+}
+
+.custom-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #f8fafc;
+    color: #1e293b;
+    text-decoration: none;
+    transition: background 0.2s;
+}
+
+.custom-link:hover {
+    background: #e0eaff;
+}
+
+.custom-link-content {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.custom-link-title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.custom-link-description {
+    font-size: 12px;
+    color: #64748b;
+    font-weight: normal;
+}
+
+.custom-link-arrow {
+    color: #64748b;
+    flex-shrink: 0;
+}
+
     </style>
 </head>
 <body>
@@ -322,6 +378,50 @@
                     </span>
 
                     <span class="arrow">↗</span>
+                </a>
+            @endif
+        @endforeach
+    </section>
+@endif
+
+
+<!-- Custom Links -->
+@if($card->customLinks->isNotEmpty())
+    <section class="custom-links">
+        <h2>My Links</h2>
+
+        @foreach($card->customLinks as $link)
+            @php
+                $scheme = strtolower(
+                    parse_url($link->url, PHP_URL_SCHEME) ?? ''
+                );
+
+                $safeUrl = filter_var(
+                    $link->url,
+                    FILTER_VALIDATE_URL
+                ) && in_array($scheme, ['http', 'https'], true);
+            @endphp
+
+            @if($safeUrl)
+                <a
+                    class="custom-link"
+                    href="{{ $link->url }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    <div class="custom-link-content">
+                        <span class="custom-link-title">
+                            {{ $link->title }}
+                        </span>
+
+                        @if($link->description)
+                            <span class="custom-link-description">
+                                {{ $link->description }}
+                            </span>
+                        @endif
+                    </div>
+
+                    <span class="custom-link-arrow">↗</span>
                 </a>
             @endif
         @endforeach
