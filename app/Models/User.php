@@ -52,4 +52,12 @@ class User extends Authenticatable
 {
     return $this->hasMany(DigitalCard::class);
 }
+
+
+public function nfcCards(): HasMany
+{
+    return $this->hasMany(NfcCard::class);
+}
+
+
 }

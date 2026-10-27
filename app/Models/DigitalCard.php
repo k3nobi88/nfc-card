@@ -44,4 +44,9 @@ class DigitalCard extends Model
     {
         return $this->hasMany(CustomLink::class)->orderBy('sort_order');
     }
+
+    public function nfcCards(): HasMany
+    {
+        return $this->hasMany(NfcCard::class);
+    }
 }

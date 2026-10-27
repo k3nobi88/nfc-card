@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\VCardController;
 use App\Http\Controllers\Api\QrCodeController;
 use App\Http\Controllers\Api\SocialLinkController;
 use App\Http\Controllers\Api\CustomLinkController;
+use App\Http\Controllers\Api\NfcCardController;
 
 // Public vCard download
 Route::get('/cards/{slug}/vcard', [VCardController::class, 'download'])
@@ -42,5 +43,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Custom Links CRUD API
     Route::apiResource('digital-cards.custom-links', CustomLinkController::class);
+
+    Route::apiResource('nfc-cards', NfcCardController::class);
 
 });
