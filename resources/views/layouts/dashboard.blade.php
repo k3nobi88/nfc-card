@@ -274,17 +274,38 @@
                 WORKSPACE
             </div>
 
-
+@php
+    $sidebarBusiness = auth()->user()
+        ->accounts()
+        ->whereKey(session('active_account_id'))
+        ->where('type', 'business')
+        ->where('status', 'active')
+        ->first();
+@endphp
 <nav class="sidebar-nav">
 
+    
+<a
+    href="{{ $sidebarBusiness ? route('dashboard.business') : route('dashboard') }}"
+    class="sidebar-link {{ request()->routeIs('dashboard', 'dashboard.business') ? 'active' : '' }}"
+>
+    <span class="sidebar-icon">▦</span>
+    Overview
+</a>
+
+@if (
+    $sidebarBusiness &&
+    in_array($sidebarBusiness->pivot->role, ['owner', 'admin'], true)
+)
     <a
-        href="{{ route('dashboard') }}"
-        class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"
-        @if(request()->routeIs('dashboard')) aria-current="page" @endif
+        href="{{ route('dashboard.business.team-members') }}"
+        class="sidebar-link {{ request()->routeIs('dashboard.business.team-members') ? 'active' : '' }}"
     >
-        <span class="sidebar-icon">▦</span>
-        Overview
+        <span class="sidebar-icon">♙</span>
+        Team Members
     </a>
+@endif
+
 
     <a
         href="{{ route('dashboard.digital-cards') }}"

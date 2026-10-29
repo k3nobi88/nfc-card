@@ -54,6 +54,10 @@ Route::livewire('/dashboard/business', 'pages::business')
     ->middleware('auth')
     ->name('dashboard.business');
 
+Route::livewire('/dashboard/business/team-members', 'pages::team-members')
+    ->middleware('auth')
+    ->name('dashboard.business.team-members');
+
 Route::livewire('/dashboard/select-workspace', 'pages::workspace-select')
     ->middleware('auth')
     ->name('dashboard.select-workspace');
