@@ -13,6 +13,7 @@ class DigitalCard extends Model
 
     protected $fillable = [
         'user_id',
+        'account_id',
         'slug',
         'display_name',
         'job_title',
@@ -34,6 +35,12 @@ class DigitalCard extends Model
     {
         return $this->belongsTo(User::class);
     }
+    
+public function account(): BelongsTo
+{
+    return $this->belongsTo(Account::class);
+}
+
 
     public function socialLinks(): HasMany
     {

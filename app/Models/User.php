@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -57,6 +58,13 @@ class User extends Authenticatable
 public function nfcCards(): HasMany
 {
     return $this->hasMany(NfcCard::class);
+}
+
+public function accounts(): BelongsToMany
+{
+    return $this->belongsToMany(Account::class, 'account_user')
+        ->withPivot('role')
+        ->withTimestamps();
 }
 
 

@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\DigitalCard;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Gate;
 
 class DigitalCardController extends Controller
 {
@@ -87,10 +89,22 @@ public function show(Request $request, string $id)
     
 public function update(Request $request, string $id)
 {
-    // Find card owned by authenticated user
-    $card = $request->user()
-        ->digitalCards()
+   
+    // Find cards owned by the user or belonging
+    // to an account where the user is a member.
+    $card = DigitalCard::query()
+        ->where(function ($query) use ($request) {
+            $query->where('user_id', $request->user()->id)
+                ->orWhereHas('account.users', function ($userQuery) use ($request) {
+                    $userQuery->where('users.id', $request->user()->id);
+                });
+        })
         ->findOrFail($id);
+
+    // Check the user's role and permission.
+    Gate::authorize('update', $card);
+
+
 
     // Validate updated information
     $validated = $request->validate([
@@ -130,10 +144,17 @@ public function update(Request $request, string $id)
     
 public function destroy(Request $request, string $id)
 {
-    // Find card owned by authenticated user
-    $card = $request->user()
-        ->digitalCards()
-        ->findOrFail($id);
+    
+$card = DigitalCard::query()
+    ->where(function ($query) use ($request) {
+        $query->where('user_id', $request->user()->id)
+            ->orWhereHas('account.users', function ($userQuery) use ($request) {
+                $userQuery->where('users.id', $request->user()->id);
+            });
+    })
+    ->findOrFail($id);
+
+Gate::authorize('delete', $card);
 
     // Delete digital card
     $card->delete();

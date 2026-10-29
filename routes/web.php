@@ -44,3 +44,8 @@ Route::post('/logout', function (Request $request) {
 Route::livewire('/dashboard/digital-cards', 'pages::digital-cards')
     ->middleware('auth')
     ->name('dashboard.digital-cards');
+
+
+Route::livewire('/dashboard/nfc-cards', 'pages::nfc-cards')
+    ->middleware('auth')
+    ->name('dashboard.nfc-cards');
