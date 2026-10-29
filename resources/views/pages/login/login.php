@@ -54,8 +54,46 @@ new class extends Component
         // Protect against session fixation
         request()->session()->regenerate();
 
-        return $this->redirectIntended(
-            default: route('dashboard', absolute: false)
+
+
+        // Get all active accounts belonging to this user
+        $accounts = Auth::user()
+            ->accounts()
+            ->where('status', 'active')
+            ->get();
+
+        // Clear previous workspace selection
+        request()->session()->forget('active_account_id');
+
+        // If user has exactly one account, enter it automatically
+        if ($accounts->count() === 1) {
+            $account = $accounts->first();
+
+            request()->session()->put(
+                'active_account_id',
+                $account->id
+            );
+
+            if ($account->type === 'business') {
+                return $this->redirect(
+                    route('dashboard.business'),
+                    navigate: true
+                );
+            }
+
+            return $this->redirect(
+                route('dashboard'),
+                navigate: true
+            );
+        }
+
+        // Multiple accounts: let user choose.
+        // No active accounts: show the no-access message.
+        return $this->redirect(
+            route('dashboard.select-workspace'),
+            navigate: true
         );
+
+;
     }
 };

@@ -174,6 +174,88 @@
                 padding: 0 20px;
             }
         }
+
+.profile-menu {
+    position: relative;
+}
+
+.profile-trigger {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.profile-trigger::-webkit-details-marker {
+    display: none;
+}
+
+.profile-identity {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.profile-identity strong {
+    font-size: 13px;
+    color: #172033;
+}
+
+.profile-identity small {
+    font-size: 11px;
+    color: #64748b;
+}
+
+.profile-dropdown {
+    position: absolute;
+    top: calc(100% + 15px);
+    right: 0;
+    width: 240px;
+    background: white;
+    border: 1px solid #e6eaf0;
+    border-radius: 14px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.10);
+    padding: 8px;
+    z-index: 100;
+}
+
+.profile-dropdown-header {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 14px 12px;
+    border-bottom: 1px solid #e6eaf0;
+    margin-bottom: 6px;
+}
+
+.profile-dropdown-header small {
+    color: #64748b;
+}
+
+.profile-menu-item {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    background: transparent;
+    text-align: left;
+    text-decoration: none;
+    color: #334155;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    border-radius: 8px;
+}
+
+.profile-menu-item:hover {
+    background: #f1f5f9;
+}
+
+.profile-logout {
+    color: #dc2626;
+}
+
     </style>
 </head>
 
@@ -192,7 +274,7 @@
                 WORKSPACE
             </div>
 
-            
+
 <nav class="sidebar-nav">
 
     <a
@@ -241,13 +323,65 @@
                     Dashboard
                 </div>
 
-                <div class="topbar-user">
-                    <span>{{ auth()->user()->name }}</span>
 
-                    <div class="user-avatar">
-                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                    </div>
-                </div>
+@php
+    $activeAccounts = auth()->user()
+        ->accounts()
+        ->where('status', 'active');
+
+    $activeAccount = (clone $activeAccounts)
+        ->whereKey(session('active_account_id'))
+        ->first();
+
+    $accountCount = (clone $activeAccounts)->count();
+@endphp
+
+<div class="topbar-user">
+    <details class="profile-menu">
+        <summary class="profile-trigger">
+            <div class="user-avatar">
+                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+            </div>
+
+            <div class="profile-identity">
+                <strong>{{ auth()->user()->name }}</strong>
+                <small>
+                    {{ $activeAccount
+                        ? ucfirst($activeAccount->type) . ' Account'
+                        : 'No workspace selected' }}
+                </small>
+            </div>
+
+            <span>⌄</span>
+        </summary>
+
+        <div class="profile-dropdown">
+            <div class="profile-dropdown-header">
+                <strong>{{ auth()->user()->name }}</strong>
+                <small>
+                    {{ $activeAccount?->name ?? 'No active workspace' }}
+                </small>
+            </div>
+
+            @if ($accountCount > 1)
+                <a href="{{ route('dashboard.select-workspace') }}"
+                   class="profile-menu-item">
+                    ⇄ Switch Account
+                </a>
+            @endif
+
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+
+                <button type="submit"
+                        class="profile-menu-item profile-logout">
+                    ↪ Sign Out
+                </button>
+            </form>
+        </div>
+    </details>
+</div>
+
 
             </header>
 

@@ -49,3 +49,11 @@ Route::livewire('/dashboard/digital-cards', 'pages::digital-cards')
 Route::livewire('/dashboard/nfc-cards', 'pages::nfc-cards')
     ->middleware('auth')
     ->name('dashboard.nfc-cards');
+
+Route::livewire('/dashboard/business', 'pages::business')
+    ->middleware('auth')
+    ->name('dashboard.business');
+
+Route::livewire('/dashboard/select-workspace', 'pages::workspace-select')
+    ->middleware('auth')
+    ->name('dashboard.select-workspace');

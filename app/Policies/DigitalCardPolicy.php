@@ -60,4 +60,10 @@ public function delete(User $user, DigitalCard $card): bool
     return $this->update($user, $card);
 }
 
+
+public function view(User $user, DigitalCard $card): bool
+{
+    return $this->update($user, $card);
+}
+
 }

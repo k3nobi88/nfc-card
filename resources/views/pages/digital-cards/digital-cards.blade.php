@@ -179,13 +179,53 @@
         }
     </style>
 
-    @php
-        $cards = auth()->user()
-            ->digitalCards()
-            ->withCount(['socialLinks', 'customLinks', 'nfcCards'])
-            ->latest()
-            ->get();
-    @endphp
+
+@php
+    // Get the selected workspace only if the user belongs to it.
+    $activeAccount = auth()->user()
+        ->accounts()
+        ->whereKey(session('active_account_id'))
+        ->where('status', 'active')
+        ->first();
+
+    $cards = collect();
+
+    if ($activeAccount) {
+        $role = $activeAccount->pivot->role;
+
+        // Personal workspace: owner only.
+        // Business workspace: members of the selected company.
+        $canView = (
+            $activeAccount->type === 'personal'
+            && $role === 'owner'
+        ) || (
+            $activeAccount->type === 'business'
+            && in_array($role, ['owner', 'admin', 'employee'], true)
+        );
+
+        if ($canView) {
+            $query = $activeAccount
+                ->digitalCards()
+                ->withCount([
+                    'socialLinks',
+                    'customLinks',
+                    'nfcCards',
+                ])
+                ->latest();
+
+            // Employees can only view their own cards.
+            if (
+                $activeAccount->type === 'business'
+                && $role === 'employee'
+            ) {
+                $query->where('user_id', auth()->id());
+            }
+
+            $cards = $query->get();
+        }
+    }
+@endphp
+
 
     <div class="dc-header">
         <div class="dc-eyebrow">Your Workspace</div>
@@ -197,7 +237,7 @@
         </p>
     </div>
 
-    
+
 <style>
     .dc-create-toolbar {
         display: flex;
@@ -653,7 +693,7 @@
                             This profile is currently inactive.
                         </p>
                     @endif
-                
+
 <div style="margin-top: 12px;">
     <button
         type="button"

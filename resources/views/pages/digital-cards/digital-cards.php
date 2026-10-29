@@ -3,6 +3,8 @@
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use App\Models\DigitalCard;
+use Illuminate\Support\Facades\Gate;
 
 new #[Layout('layouts::dashboard')] class extends Component
 {
@@ -36,13 +38,36 @@ new #[Layout('layouts::dashboard')] class extends Component
             'company' => ['nullable', 'string', 'max:150'],
         ]);
 
-        auth()->user()->digitalCards()->create([
-            'display_name' => $validated['displayName'],
-            'slug' => $validated['slug'],
-            'job_title' => $validated['jobTitle'] ?: null,
-            'company' => $validated['company'] ?: null,
-            'is_active' => true,
-        ]);
+
+$account = auth()->user()
+    ->accounts()
+    ->whereKey(session('active_account_id'))
+    ->where('status', 'active')
+    ->firstOrFail();
+
+// Verify account type and membership role
+$role = $account->pivot->role;
+
+$allowed = (
+    $account->type === 'personal'
+    && $role === 'owner'
+) || (
+    $account->type === 'business'
+    && in_array($role, ['owner', 'admin', 'employee'], true)
+);
+
+abort_unless($allowed, 403, 'Permission denied.');
+
+// Create card under the selected workspace
+$account->digitalCards()->create([
+    'user_id' => auth()->id(),
+    'display_name' => $validated['displayName'],
+    'slug' => $validated['slug'],
+    'job_title' => $validated['jobTitle'] ?: null,
+    'company' => $validated['company'] ?: null,
+    'is_active' => true,
+]);
+
 
         $this->reset(
             'displayName',
@@ -58,12 +83,30 @@ new #[Layout('layouts::dashboard')] class extends Component
         );
     }
 
+
+private function findAuthorizedCard(int $id): DigitalCard
+{
+    // Verify the selected workspace belongs to this user
+    $account = auth()->user()
+        ->accounts()
+        ->whereKey(session('active_account_id'))
+        ->where('status', 'active')
+        ->firstOrFail();
+
+    // Find the card inside this workspace only
+    $card = $account->digitalCards()
+        ->findOrFail($id);
+
+    // Check permissions using DigitalCardPolicy
+    Gate::authorize('update', $card);
+
+    return $card;
+}
+
     // Load existing profile information
     public function startEdit(int $id): void
     {
-        $card = auth()->user()
-            ->digitalCards()
-            ->findOrFail($id);
+        $card = $this->findAuthorizedCard($id);
 
         $this->editingCardId = $card->id;
         $this->editDisplayName = $card->display_name;
@@ -78,9 +121,13 @@ new #[Layout('layouts::dashboard')] class extends Component
     // Save updated profile information
     public function updateCard(): void
     {
-        $card = auth()->user()
-            ->digitalCards()
-            ->findOrFail($this->editingCardId);
+
+abort_if($this->editingCardId === null, 404);
+
+$card = $this->findAuthorizedCard(
+    $this->editingCardId
+);
+
 
         $validated = $this->validate([
             'editDisplayName' => [
@@ -130,13 +177,11 @@ new #[Layout('layouts::dashboard')] class extends Component
         $this->resetValidation();
     }
 
-    
+
 public function toggleCardStatus(int $id): void
 {
     // Only access cards owned by the logged-in user
-    $card = auth()->user()
-        ->digitalCards()
-        ->findOrFail($id);
+    $card = $this->findAuthorizedCard($id);
 
     // Toggle between active and inactive
     $card->update([
@@ -155,9 +200,9 @@ public function toggleCardStatus(int $id): void
 public function deleteCard(int $id): void
 {
     // Only allow the owner to delete their digital card
-    $card = auth()->user()
-        ->digitalCards()
-        ->findOrFail($id);
+    $card = $this->findAuthorizedCard($id);
+
+Gate::authorize('delete', $card);
 
     // Prevent deleting a card linked to physical NFC cards
     if ($card->nfcCards()->exists()) {

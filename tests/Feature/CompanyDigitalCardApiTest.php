@@ -314,4 +314,390 @@ public function test_company_admin_can_delete_employee_digital_card(): void
     ]);
 }
 
+
+public function test_company_admin_can_list_employee_digital_cards(): void
+{
+    $admin = User::factory()->create();
+    $employee = User::factory()->create();
+
+    $account = Account::create([
+        'name' => 'ABC Sdn Bhd',
+        'type' => 'business',
+        'status' => 'active',
+    ]);
+
+    $account->users()->attach($admin->id, [
+        'role' => 'admin',
+    ]);
+
+    $account->users()->attach($employee->id, [
+        'role' => 'employee',
+    ]);
+
+    $card = DigitalCard::create([
+        'user_id' => $employee->id,
+        'account_id' => $account->id,
+        'slug' => 'employee-list-test',
+        'display_name' => 'Employee Profile',
+    ]);
+
+    Sanctum::actingAs($admin);
+
+    $response = $this->getJson('/api/digital-cards');
+
+    $response->assertOk();
+
+    $response->assertJsonFragment([
+        'id' => $card->id,
+        'slug' => 'employee-list-test',
+    ]);
+}
+
+
+public function test_employee_can_list_only_their_own_digital_cards(): void
+{
+    $employeeA = User::factory()->create();
+    $employeeB = User::factory()->create();
+
+    $account = Account::create([
+        'name' => 'ABC Sdn Bhd',
+        'type' => 'business',
+        'status' => 'active',
+    ]);
+
+    $account->users()->attach($employeeA->id, [
+        'role' => 'employee',
+    ]);
+
+    $account->users()->attach($employeeB->id, [
+        'role' => 'employee',
+    ]);
+
+    DigitalCard::create([
+        'user_id' => $employeeA->id,
+        'account_id' => $account->id,
+        'slug' => 'employee-a-list-test',
+        'display_name' => 'Employee A',
+    ]);
+
+    DigitalCard::create([
+        'user_id' => $employeeB->id,
+        'account_id' => $account->id,
+        'slug' => 'employee-b-list-test',
+        'display_name' => 'Employee B',
+    ]);
+
+    // Login as Employee A
+    Sanctum::actingAs($employeeA);
+
+    $response = $this->getJson('/api/digital-cards');
+
+    $response->assertOk();
+
+    // Employee A can see their own card
+    $response->assertJsonFragment([
+        'slug' => 'employee-a-list-test',
+    ]);
+
+    // Employee A cannot see Employee B's card
+    $response->assertJsonMissing([
+        'slug' => 'employee-b-list-test',
+    ]);
+}
+
+
+public function test_suspended_company_cannot_list_its_digital_cards(): void
+{
+    $owner = User::factory()->create();
+
+    $account = Account::create([
+        'name' => 'Suspended Business',
+        'type' => 'business',
+        'status' => 'suspended',
+    ]);
+
+    $account->users()->attach($owner->id, [
+        'role' => 'owner',
+    ]);
+
+    DigitalCard::create([
+        'user_id' => $owner->id,
+        'account_id' => $account->id,
+        'slug' => 'suspended-list-test',
+        'display_name' => 'Suspended Business Profile',
+    ]);
+
+    // Authenticate as suspended company owner
+    Sanctum::actingAs($owner);
+
+    $response = $this->getJson('/api/digital-cards');
+
+    // API responds successfully but reveals no suspended cards
+    $response->assertOk();
+
+    $response->assertJsonMissing([
+        'slug' => 'suspended-list-test',
+    ]);
+
+    $response->assertJsonCount(0, 'data');
+}
+
+
+public function test_company_admin_can_view_employee_digital_card(): void
+{
+    // Create company admin and employee
+    $admin = User::factory()->create();
+    $employee = User::factory()->create();
+
+    // Create business account
+    $account = Account::create([
+        'name' => 'ABC Sdn Bhd',
+        'type' => 'business',
+        'status' => 'active',
+    ]);
+
+    // Assign users to the same company
+    $account->users()->attach($admin->id, [
+        'role' => 'admin',
+    ]);
+
+    $account->users()->attach($employee->id, [
+        'role' => 'employee',
+    ]);
+
+    // Create employee digital card
+    $card = DigitalCard::create([
+        'user_id' => $employee->id,
+        'account_id' => $account->id,
+        'slug' => 'employee-view-test',
+        'display_name' => 'Employee Profile',
+    ]);
+
+    // Authenticate as company admin
+    Sanctum::actingAs($admin);
+
+    // Request employee card details
+    $response = $this->getJson(
+        "/api/digital-cards/{$card->id}"
+    );
+
+    // Company admin should be able to view the card
+    $response->assertOk();
+
+    $response->assertJsonFragment([
+        'slug' => 'employee-view-test',
+        'display_name' => 'Employee Profile',
+    ]);
+}
+
+
+public function test_employee_cannot_view_another_employees_digital_card(): void
+{
+    $employeeA = User::factory()->create();
+    $employeeB = User::factory()->create();
+
+    $account = Account::create([
+        'name' => 'ABC Sdn Bhd',
+        'type' => 'business',
+        'status' => 'active',
+    ]);
+
+    $account->users()->attach($employeeA->id, [
+        'role' => 'employee',
+    ]);
+
+    $account->users()->attach($employeeB->id, [
+        'role' => 'employee',
+    ]);
+
+    $card = DigitalCard::create([
+        'user_id' => $employeeA->id,
+        'account_id' => $account->id,
+        'slug' => 'employee-view-security',
+        'display_name' => 'Employee A',
+    ]);
+
+    // Login as Employee B
+    Sanctum::actingAs($employeeB);
+
+    // Attempt to view Employee A's card
+    $response = $this->getJson(
+        "/api/digital-cards/{$card->id}"
+    );
+
+    // Employee B must not have permission
+    $response->assertForbidden();
+}
+
+
+public function test_company_a_cannot_view_company_b_digital_card(): void
+{
+    $ownerA = User::factory()->create();
+    $ownerB = User::factory()->create();
+
+    $companyA = Account::create([
+        'name' => 'Company A',
+        'type' => 'business',
+        'status' => 'active',
+    ]);
+
+    $companyB = Account::create([
+        'name' => 'Company B',
+        'type' => 'business',
+        'status' => 'active',
+    ]);
+
+    $companyA->users()->attach($ownerA->id, [
+        'role' => 'owner',
+    ]);
+
+    $companyB->users()->attach($ownerB->id, [
+        'role' => 'owner',
+    ]);
+
+    $cardB = DigitalCard::create([
+        'user_id' => $ownerB->id,
+        'account_id' => $companyB->id,
+        'slug' => 'company-b-private-view-test',
+        'display_name' => 'Company B Director',
+    ]);
+
+    // Authenticate as Company A owner
+    Sanctum::actingAs($ownerA);
+
+    // Attempt to access Company B's private card API
+    $response = $this->getJson(
+        "/api/digital-cards/{$cardB->id}"
+    );
+
+    // Company A should not discover Company B's card
+    $response->assertNotFound();
+}
+
+
+public function test_company_admin_can_create_employee_digital_card(): void
+{
+    // Create company admin and employee
+    $admin = User::factory()->create();
+    $employee = User::factory()->create();
+
+    // Create business account
+    $account = Account::create([
+        'name' => 'ABC Sdn Bhd',
+        'type' => 'business',
+        'status' => 'active',
+    ]);
+
+    // Assign users to the same account
+    $account->users()->attach($admin->id, [
+        'role' => 'admin',
+    ]);
+
+    $account->users()->attach($employee->id, [
+        'role' => 'employee',
+    ]);
+
+    // Authenticate as company admin
+    Sanctum::actingAs($admin);
+
+    // Create card for employee
+    $response = $this->postJson('/api/digital-cards', [
+        'account_id' => $account->id,
+        'user_id' => $employee->id,
+        'slug' => 'new-company-employee',
+        'display_name' => 'New Employee',
+        'job_title' => 'Software Engineer',
+    ]);
+
+    // Card should be created
+    $response->assertCreated();
+
+    // Verify the correct account and employee
+    $this->assertDatabaseHas('digital_cards', [
+        'account_id' => $account->id,
+        'user_id' => $employee->id,
+        'slug' => 'new-company-employee',
+    ]);
+}
+
+
+public function test_company_admin_cannot_create_card_for_another_company_employee(): void
+{
+    $adminA = User::factory()->create();
+    $employeeB = User::factory()->create();
+
+    $companyA = Account::create([
+        'name' => 'Company A',
+        'type' => 'business',
+        'status' => 'active',
+    ]);
+
+    $companyB = Account::create([
+        'name' => 'Company B',
+        'type' => 'business',
+        'status' => 'active',
+    ]);
+
+    $companyA->users()->attach($adminA->id, [
+        'role' => 'admin',
+    ]);
+
+    $companyB->users()->attach($employeeB->id, [
+        'role' => 'employee',
+    ]);
+
+    Sanctum::actingAs($adminA);
+
+    // Company A attempts to create a card for Company B's employee
+    $response = $this->postJson('/api/digital-cards', [
+        'account_id' => $companyA->id,
+        'user_id' => $employeeB->id,
+        'slug' => 'unauthorized-employee-card',
+        'display_name' => 'Unauthorized Employee',
+    ]);
+
+    $response->assertForbidden();
+
+    // Ensure the card was not created
+    $this->assertDatabaseMissing('digital_cards', [
+        'slug' => 'unauthorized-employee-card',
+    ]);
+}
+
+
+public function test_suspended_company_cannot_create_digital_card(): void
+{
+    $owner = User::factory()->create();
+
+    // Create suspended business account
+    $account = Account::create([
+        'name' => 'Suspended Company',
+        'type' => 'business',
+        'status' => 'suspended',
+    ]);
+
+    $account->users()->attach($owner->id, [
+        'role' => 'owner',
+    ]);
+
+    // Authenticate as suspended company owner
+    Sanctum::actingAs($owner);
+
+    // Attempt to create a digital card
+    $response = $this->postJson('/api/digital-cards', [
+        'account_id' => $account->id,
+        'user_id' => $owner->id,
+        'slug' => 'suspended-create-test',
+        'display_name' => 'Suspended Company Card',
+    ]);
+
+    // Suspended company must be denied
+    $response->assertForbidden();
+
+    // Ensure no card was created
+    $this->assertDatabaseMissing('digital_cards', [
+        'slug' => 'suspended-create-test',
+    ]);
+}
+
 }
