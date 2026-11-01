@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\QrCodeController;
 use App\Http\Controllers\Api\SocialLinkController;
 use App\Http\Controllers\Api\CustomLinkController;
 use App\Http\Controllers\Api\NfcCardController;
+use App\Http\Controllers\Api\NfcCardClaimController;
 
 // Public vCard download
 Route::get('/cards/{slug}/vcard', [VCardController::class, 'download'])
@@ -44,6 +45,16 @@ Route::middleware('auth:sanctum')->group(function () {
     // Custom Links CRUD API
     Route::apiResource('digital-cards.custom-links', CustomLinkController::class);
 
-    Route::apiResource('nfc-cards', NfcCardController::class);
+    // Secure NFC card claim.
+    // Only authenticated users can claim a physical card.
+    Route::post('nfc-cards/claim', NfcCardClaimController::class)
+        ->middleware('throttle:5,1')
+        ->name('nfc-cards.claim');
+
+    // Physical NFC cards cannot be created or permanently deleted
+// through the regular user API.
+Route::apiResource('nfc-cards', NfcCardController::class)
+    ->except(['store', 'destroy']);
+
 
 });

@@ -17,6 +17,10 @@ class NfcCard extends Model
         'is_active',
     ];
 
+protected $hidden = [
+    'activation_code_hash',
+];
+
     protected function casts(): array
     {
         return [

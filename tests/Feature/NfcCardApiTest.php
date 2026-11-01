@@ -21,49 +21,74 @@ class NfcCardApiTest extends TestCase
         ]);
     }
 
-    public function test_user_can_register_nfc_card(): void
-    {
-        $user = User::factory()->create();
-        $digitalCard = $this->createDigitalCard($user, 'my-profile');
 
-        Sanctum::actingAs($user);
+public function test_user_can_claim_and_link_nfc_card(): void
+{
+    $user = User::factory()->create();
+    $digitalCard = $this->createDigitalCard($user, 'my-profile');
 
-        $response = $this->postJson('/api/nfc-cards', [
-            'digital_card_id' => $digitalCard->id,
-            'label' => 'My Work NFC Card',
-        ]);
+    // Provision a physical NFC card first.
+    $provisioned = app(
+        \App\Services\NfcCardProvisioningService::class
+    )->provision('My Work NFC Card');
 
-        $response->assertCreated()
-            ->assertJsonPath('label', 'My Work NFC Card')
-            ->assertJsonPath('digital_card_id', $digitalCard->id);
+    Sanctum::actingAs($user);
 
-        $this->assertDatabaseHas('nfc_cards', [
-            'user_id' => $user->id,
-            'digital_card_id' => $digitalCard->id,
-            'label' => 'My Work NFC Card',
-        ]);
-    }
+    // Claim the card using its private activation code.
+    $this->postJson('/api/nfc-cards/claim', [
+        'activation_code' => $provisioned['activation_code'],
+    ])->assertOk();
 
-    public function test_nfc_token_is_generated_automatically_and_unique(): void
-    {
-        $user = User::factory()->create();
+    // Link the claimed card to the user's digital profile.
+    $this->patchJson(
+        "/api/nfc-cards/{$provisioned['card']->id}",
+        ['digital_card_id' => $digitalCard->id]
+    )
+        ->assertOk()
+        ->assertJsonPath('digital_card_id', $digitalCard->id);
 
-        Sanctum::actingAs($user);
+    $this->assertDatabaseHas('nfc_cards', [
+        'id' => $provisioned['card']->id,
+        'user_id' => $user->id,
+        'digital_card_id' => $digitalCard->id,
+        'label' => 'My Work NFC Card',
+    ]);
+}
 
-        $first = $this->postJson('/api/nfc-cards', [
-            'label' => 'Card One',
-            'token' => 'fake-token',
-        ])->assertCreated()->json();
 
-        $second = $this->postJson('/api/nfc-cards', [
-            'label' => 'Card Two',
-        ])->assertCreated()->json();
 
-        $this->assertSame(48, strlen($first['token']));
-        $this->assertSame(48, strlen($second['token']));
-        $this->assertNotSame($first['token'], $second['token']);
-        $this->assertNotSame('fake-token', $first['token']);
-    }
+public function test_nfc_token_is_generated_automatically_and_unique(): void
+{
+    $service = app(
+        \App\Services\NfcCardProvisioningService::class
+    );
+
+    // Provision two physical NFC cards.
+    $first = $service->provision('Card One');
+    $second = $service->provision('Card Two');
+
+    $firstToken = $first['card']->token;
+    $secondToken = $second['card']->token;
+
+    // Each card must have a 48-character public token.
+    $this->assertSame(48, strlen($firstToken));
+    $this->assertSame(48, strlen($secondToken));
+
+    // Public NFC tokens must be unique.
+    $this->assertNotSame($firstToken, $secondToken);
+
+    // Verify both tokens are saved in the database.
+    $this->assertDatabaseHas('nfc_cards', [
+        'id' => $first['card']->id,
+        'token' => $firstToken,
+    ]);
+
+    $this->assertDatabaseHas('nfc_cards', [
+        'id' => $second['card']->id,
+        'token' => $secondToken,
+    ]);
+}
+
 
     public function test_user_can_list_only_own_nfc_cards(): void
     {
@@ -151,44 +176,64 @@ class NfcCardApiTest extends TestCase
             ->assertJsonPath('digital_card_id', null);
     }
 
-    public function test_user_can_delete_own_nfc_card(): void
-    {
-        $user = User::factory()->create();
 
-        $card = $user->nfcCards()->create([
-            'label' => 'Delete Me',
-        ]);
+public function test_user_cannot_delete_physical_nfc_card(): void
+{
+    $user = User::factory()->create();
 
-        Sanctum::actingAs($user);
+    $card = $user->nfcCards()->create([
+        'label' => 'Protected Physical NFC Card',
+    ]);
 
-        $this->deleteJson("/api/nfc-cards/{$card->id}")
-            ->assertNoContent();
+    $originalToken = $card->token;
 
-        $this->assertDatabaseMissing('nfc_cards', [
-            'id' => $card->id,
-        ]);
-    }
+    Sanctum::actingAs($user);
 
-    public function test_user_cannot_link_other_users_digital_profile(): void
-    {
-        $user = User::factory()->create();
-        $otherUser = User::factory()->create();
+    // Physical NFC card deletion is not allowed.
+    $this->deleteJson("/api/nfc-cards/{$card->id}")
+        ->assertStatus(405);
 
-        $otherProfile = $this->createDigitalCard(
-            $otherUser,
-            'other-profile'
-        );
+    // The physical card record must still exist.
+    $this->assertDatabaseHas('nfc_cards', [
+        'id' => $card->id,
+        'user_id' => $user->id,
+        'token' => $originalToken,
+    ]);
+}
 
-        Sanctum::actingAs($user);
 
-        $this->postJson('/api/nfc-cards', [
-            'digital_card_id' => $otherProfile->id,
-        ])
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors('digital_card_id');
+public function test_user_cannot_link_other_users_digital_profile(): void
+{
+    $user = User::factory()->create();
+    $otherUser = User::factory()->create();
 
-        $this->assertDatabaseCount('nfc_cards', 0);
-    }
+    $otherProfile = $this->createDigitalCard(
+        $otherUser,
+        'other-profile'
+    );
+
+    // Create an existing NFC card owned by the user.
+    $card = $user->nfcCards()->create([
+        'label' => 'My NFC Card',
+    ]);
+
+    Sanctum::actingAs($user);
+
+    // Attempt to link another user's digital profile.
+    $this->patchJson("/api/nfc-cards/{$card->id}", [
+        'digital_card_id' => $otherProfile->id,
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('digital_card_id');
+
+    // Confirm that the unauthorized profile was not linked.
+    $this->assertDatabaseHas('nfc_cards', [
+        'id' => $card->id,
+        'user_id' => $user->id,
+        'digital_card_id' => null,
+    ]);
+}
+
 
     public function test_user_cannot_access_other_users_nfc_card(): void
     {
@@ -209,7 +254,7 @@ class NfcCardApiTest extends TestCase
         ])->assertNotFound();
 
         $this->deleteJson("/api/nfc-cards/{$card->id}")
-            ->assertNotFound();
+    ->assertStatus(405);
 
         $this->assertDatabaseHas('nfc_cards', [
             'id' => $card->id,
@@ -217,12 +262,61 @@ class NfcCardApiTest extends TestCase
         ]);
     }
 
-    public function test_guest_cannot_access_nfc_cards_api(): void
-    {
-        $this->getJson('/api/nfc-cards')->assertUnauthorized();
+public function test_guest_cannot_access_nfc_cards_api(): void
+{
+    // Guests cannot view NFC cards.
+    $this->getJson('/api/nfc-cards')
+        ->assertUnauthorized();
 
-        $this->postJson('/api/nfc-cards', [
-            'label' => 'Guest Card',
-        ])->assertUnauthorized();
-    }
+    // Guests cannot claim physical NFC cards.
+    $this->postJson('/api/nfc-cards/claim', [
+        'activation_code' => str_repeat('A', 32),
+    ])->assertUnauthorized();
+
+    // Legacy NFC card creation is disabled for everyone.
+    $this->postJson('/api/nfc-cards', [
+        'label' => 'Guest Card',
+    ])->assertStatus(405);
+
+    // No NFC card should have been created.
+    $this->assertDatabaseCount('nfc_cards', 0);
+}
+
+public function test_nfc_api_does_not_expose_activation_code_hash(): void
+{
+    $user = User::factory()->create();
+
+    $card = $user->nfcCards()->create([
+        'label' => 'Protected NFC Card',
+    ]);
+
+    // Simulate a record that still contains an activation hash.
+    $card->activation_code_hash = hash(
+        'sha256',
+        'TEST-ACTIVATION-CODE'
+    );
+    $card->save();
+
+    Sanctum::actingAs($user);
+
+    // Check the individual NFC card API.
+    $this->getJson("/api/nfc-cards/{$card->id}")
+        ->assertOk()
+        ->assertJsonMissingPath('activation_code_hash');
+
+    // Check the NFC card listing API.
+    $this->getJson('/api/nfc-cards')
+        ->assertOk()
+        ->assertJsonMissingPath('0.activation_code_hash');
+
+    // The hash must still exist in the database.
+    $this->assertDatabaseHas('nfc_cards', [
+        'id' => $card->id,
+        'activation_code_hash' => hash(
+            'sha256',
+            'TEST-ACTIVATION-CODE'
+        ),
+    ]);
+}
+
 }
