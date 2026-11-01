@@ -243,4 +243,75 @@ public function test_employee_cannot_revoke_invitation(): void
             $firstRevocation->equalTo($invitation->fresh()->revoked_at)
         );
     }
+public function test_demoted_member_cannot_revoke_using_open_livewire_page(): void
+{
+    $account = $this->createCompany();
+
+    $owner = $this->addMember($account, 'owner');
+    $admin = $this->addMember($account, 'admin');
+
+    $invitation = $this->createInvitation(
+        $account,
+        $owner
+    );
+
+    $this->loginToCompany($admin, $account);
+
+    // Admin initially has permission to open Team Members.
+    $component = Livewire::test('pages::team-members');
+
+    // Simulate Owner demoting Admin to Employee
+    // while the page is still open.
+    $account->users()->updateExistingPivot(
+        $admin->id,
+        ['role' => 'employee']
+    );
+
+    // The previously opened page must not allow revocation.
+    $component
+        ->call('revokeInvitation', $invitation->id)
+        ->assertForbidden();
+
+    // Invitation must remain pending and unchanged.
+    $this->assertNull(
+        $invitation->fresh()->revoked_at
+    );
+}
+
+
+public function test_demoted_member_cannot_invite_using_open_livewire_page(): void
+{
+    $account = $this->createCompany();
+
+    $admin = $this->addMember($account, 'admin');
+
+    $this->loginToCompany($admin, $account);
+
+    // Admin opens the page while still authorized.
+    $component = Livewire::test('pages::team-members');
+
+    // Admin fills the form before being demoted.
+    $component
+        ->set('inviteEmail', 'unauthorized@example.test')
+        ->set('inviteRole', 'employee');
+
+    // Owner demotes Admin while the page remains open.
+    $account->users()->updateExistingPivot(
+        $admin->id,
+        ['role' => 'employee']
+    );
+
+    // Admin attempts to submit the already-filled form.
+    $component
+        ->call('inviteMember')
+        ->assertForbidden();
+
+    // No unauthorized invitation should be created.
+    $this->assertDatabaseMissing('team_invitations', [
+        'account_id' => $account->id,
+        'email' => 'unauthorized@example.test',
+    ]);
+}
+
+
 }
