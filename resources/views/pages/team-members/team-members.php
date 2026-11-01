@@ -157,6 +157,32 @@ public function changeMemberRole(
     );
 }
 
+public function removeTeamMember(
+    int $memberId,
+    TeamMemberManagementService $service
+): void {
+    // Resolve the current active business account.
+    $account = auth()->user()
+        ->accounts()
+        ->whereKey(session('active_account_id'))
+        ->where('type', 'business')
+        ->where('status', 'active')
+        ->firstOrFail();
+
+    // Service verifies current Owner permission,
+    // company membership and Owner protection.
+    $service->removeMember(
+        $account,
+        auth()->user(),
+        $memberId
+    );
+
+    session()->flash(
+        'success',
+        'Team member removed successfully.'
+    );
+}
+
     public function with(): array
     {
         $account = auth()->user()

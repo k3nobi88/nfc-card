@@ -294,4 +294,225 @@ public function test_owner_cannot_demote_another_owner(): void
     ]);
 }
 
+public function test_owner_can_remove_employee(): void
+{
+    $account = Account::create([
+        'name' => 'NFC Connect Test Company',
+        'type' => 'business',
+        'status' => 'active',
+    ]);
+
+    $owner = User::factory()->create();
+    $employee = User::factory()->create();
+
+    $account->users()->attach($owner->id, [
+        'role' => 'owner',
+    ]);
+
+    $account->users()->attach($employee->id, [
+        'role' => 'employee',
+    ]);
+
+    app(TeamMemberManagementService::class)->removeMember(
+        $account,
+        $owner,
+        $employee->id
+    );
+
+    // Employee is removed from company membership.
+    $this->assertDatabaseMissing('account_user', [
+        'account_id' => $account->id,
+        'user_id' => $employee->id,
+    ]);
+
+    // Employee's login account still exists.
+    $this->assertDatabaseHas('users', [
+        'id' => $employee->id,
+    ]);
+
+    // Owner remains in the company.
+    $this->assertDatabaseHas('account_user', [
+        'account_id' => $account->id,
+        'user_id' => $owner->id,
+        'role' => 'owner',
+    ]);
+}
+
+public function test_admin_cannot_remove_employee(): void
+{
+    $account = Account::create([
+        'name' => 'NFC Connect Test Company',
+        'type' => 'business',
+        'status' => 'active',
+    ]);
+
+    $admin = User::factory()->create();
+    $employee = User::factory()->create();
+
+    $account->users()->attach($admin->id, [
+        'role' => 'admin',
+    ]);
+
+    $account->users()->attach($employee->id, [
+        'role' => 'employee',
+    ]);
+
+    // Admin attempts to remove Employee.
+    try {
+        app(TeamMemberManagementService::class)->removeMember(
+            $account,
+            $admin,
+            $employee->id
+        );
+
+        $this->fail('Admin should not be allowed to remove employees.');
+    } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+        $this->assertSame(403, $e->getStatusCode());
+    }
+
+    // Employee must remain in the company.
+    $this->assertDatabaseHas('account_user', [
+        'account_id' => $account->id,
+        'user_id' => $employee->id,
+        'role' => 'employee',
+    ]);
+}
+
+public function test_owner_cannot_remove_another_owner(): void
+{
+    $account = Account::create([
+        'name' => 'NFC Connect Test Company',
+        'type' => 'business',
+        'status' => 'active',
+    ]);
+
+    $ownerA = User::factory()->create();
+    $ownerB = User::factory()->create();
+
+    $account->users()->attach($ownerA->id, [
+        'role' => 'owner',
+    ]);
+
+    $account->users()->attach($ownerB->id, [
+        'role' => 'owner',
+    ]);
+
+    // Owner A attempts to remove Owner B.
+    try {
+        app(TeamMemberManagementService::class)->removeMember(
+            $account,
+            $ownerA,
+            $ownerB->id
+        );
+
+        $this->fail('Owner must not be able to remove another owner.');
+    } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+        $this->assertSame(403, $e->getStatusCode());
+    }
+
+    // Owner B must remain in the company.
+    $this->assertDatabaseHas('account_user', [
+        'account_id' => $account->id,
+        'user_id' => $ownerB->id,
+        'role' => 'owner',
+    ]);
+}
+
+public function test_owner_cannot_remove_another_company_employee(): void
+{
+    // Create two separate companies.
+    $companyA = Account::create([
+        'name' => 'Company A',
+        'type' => 'business',
+        'status' => 'active',
+    ]);
+
+    $companyB = Account::create([
+        'name' => 'Company B',
+        'type' => 'business',
+        'status' => 'active',
+    ]);
+
+    $ownerA = User::factory()->create();
+    $employeeB = User::factory()->create();
+
+    // Owner belongs to Company A.
+    $companyA->users()->attach($ownerA->id, [
+        'role' => 'owner',
+    ]);
+
+    // Employee belongs to Company B.
+    $companyB->users()->attach($employeeB->id, [
+        'role' => 'employee',
+    ]);
+
+    // Owner A attempts to remove Company B employee.
+    try {
+        app(TeamMemberManagementService::class)->removeMember(
+            $companyA,
+            $ownerA,
+            $employeeB->id
+        );
+
+        $this->fail('Cross-company member removal must be blocked.');
+    } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        $this->assertTrue(true);
+    }
+
+    // Employee B must remain in Company B.
+    $this->assertDatabaseHas('account_user', [
+        'account_id' => $companyB->id,
+        'user_id' => $employeeB->id,
+        'role' => 'employee',
+    ]);
+}
+
+public function test_suspended_company_cannot_remove_employee(): void
+{
+    // Create a suspended business account.
+    $account = Account::create([
+        'name' => 'Suspended Test Company',
+        'type' => 'business',
+        'status' => 'suspended',
+    ]);
+
+    $owner = User::factory()->create();
+    $employee = User::factory()->create();
+
+    $account->users()->attach($owner->id, [
+        'role' => 'owner',
+    ]);
+
+    $account->users()->attach($employee->id, [
+        'role' => 'employee',
+    ]);
+
+    // Owner attempts to remove Employee.
+    try {
+        app(TeamMemberManagementService::class)->removeMember(
+            $account,
+            $owner,
+            $employee->id
+        );
+
+        $this->fail(
+            'Suspended company must not allow member removal.'
+        );
+    } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        $this->assertTrue(true);
+    }
+
+    // Employee must remain in the company.
+    $this->assertDatabaseHas('account_user', [
+        'account_id' => $account->id,
+        'user_id' => $employee->id,
+        'role' => 'employee',
+    ]);
+
+    // Employee login account must still exist.
+    $this->assertDatabaseHas('users', [
+        'id' => $employee->id,
+    ]);
+}
+
 }

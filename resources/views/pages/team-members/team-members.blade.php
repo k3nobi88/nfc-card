@@ -386,6 +386,7 @@
                         <th>Name</th>
                         <th>Email</th>
                         <th>Role</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
 
@@ -437,10 +438,30 @@
     @endif
 </td>
 
+<td>
+    @if (
+        $account->pivot->role === 'owner'
+        && $member->pivot->role !== 'owner'
+    )
+        <button
+            type="button"
+            class="team-revoke-button"
+            wire:click="removeTeamMember({{ $member->id }})"
+            wire:confirm="Are you sure you want to remove this member from the company?"
+            wire:loading.attr="disabled"
+            wire:target="removeTeamMember"
+        >
+            Remove
+        </button>
+    @else
+        <span style="color: #94a3b8;">—</span>
+    @endif
+</td>
+
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="3" class="team-empty">
+                            <td colspan="4" class="team-empty">
                                 No team members found.
                             </td>
                         </tr>
