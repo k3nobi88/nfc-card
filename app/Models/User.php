@@ -67,5 +67,10 @@ public function accounts(): BelongsToMany
         ->withTimestamps();
 }
 
+public function sentTeamInvitations(): \Illuminate\Database\Eloquent\Relations\HasMany
+{
+    return $this->hasMany(TeamInvitation::class, 'invited_by');
+}
+
 
 }

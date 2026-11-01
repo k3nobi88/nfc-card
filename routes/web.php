@@ -5,6 +5,7 @@ use App\Http\Controllers\PublicCardController;
 use App\Http\Controllers\NfcRedirectController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\TeamInvitationController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -13,7 +14,7 @@ Route::get('/', function () {
 // Public Digital Business Card Profile
 Route::get('/cards/{slug}', [PublicCardController::class, 'show'])
     ->name('cards.show');
-    
+
 
 // NFC Card Redirect
 
@@ -29,7 +30,7 @@ Route::livewire('/dashboard', 'pages::dashboard')
 Route::livewire('/login', 'pages::login')
     ->middleware('guest')
     ->name('login');
-    
+
 
 Route::post('/logout', function (Request $request) {
     Auth::logout();
@@ -61,3 +62,28 @@ Route::livewire('/dashboard/business/team-members', 'pages::team-members')
 Route::livewire('/dashboard/select-workspace', 'pages::workspace-select')
     ->middleware('auth')
     ->name('dashboard.select-workspace');
+
+
+/*
+|--------------------------------------------------------------------------
+| Business Team Invitations
+|--------------------------------------------------------------------------
+*/
+
+// Display invitation details.
+Route::get('/team-invitations/{token}', [
+    TeamInvitationController::class,
+    'show',
+])
+    ->middleware(['auth', 'throttle:30,1'])
+    ->where('token', '[a-f0-9]{64}')
+    ->name('team-invitations.show');
+
+// Accept an invitation.
+Route::post('/team-invitations/{token}/accept', [
+    TeamInvitationController::class,
+    'accept',
+])
+    ->middleware(['auth', 'throttle:5,1'])
+    ->where('token', '[a-f0-9]{64}')
+    ->name('team-invitations.accept');

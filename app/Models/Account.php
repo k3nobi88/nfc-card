@@ -27,4 +27,10 @@ class Account extends Model
     {
         return $this->hasMany(DigitalCard::class);
     }
+
+    public function teamInvitations(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+    return $this->hasMany(TeamInvitation::class);
+    }
+
 }

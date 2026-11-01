@@ -127,6 +127,139 @@
                 padding: 16px;
             }
         }
+
+.team-invite-card {
+    background: #fff;
+    border: 1px solid #e6eaf0;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.team-invite-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+.team-invite-description {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0 0 24px;
+}
+
+.team-invite-grid {
+    display: grid;
+    grid-template-columns: 1fr 200px;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.team-field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 650;
+    margin-bottom: 8px;
+}
+
+.team-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #dbe1ea;
+    border-radius: 10px;
+    font-size: 14px;
+    background: #fff;
+}
+
+.team-input:focus {
+    outline: 2px solid #bfdbfe;
+    border-color: #0056ff;
+}
+
+.team-invite-button {
+    background: #0056ff;
+    color: #fff;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 10px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.team-invite-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.team-error {
+    color: #dc2626;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.team-success {
+    padding: 14px 16px;
+    background: #ecfdf5;
+    color: #047857;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+@media (max-width: 768px) {
+    .team-invite-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.team-pending-card {
+    margin-top: 24px;
+    background: #ffffff;
+    border: 1px solid #e6eaf0;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.team-pending-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #fffbeb;
+    color: #b45309;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.team-pending-email {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.team-pending-expiry {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.team-revoke-button {
+    padding: 8px 14px;
+    background: #fff;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.team-revoke-button:hover {
+    background: #fef2f2;
+}
+
+.team-revoke-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
     </style>
 
     <header class="team-heading">
@@ -142,6 +275,100 @@
             Manage members of {{ $account->name }}.
         </p>
     </header>
+
+@if (session('success'))
+    <div class="team-success" role="status">
+        {{ session('success') }}
+    </div>
+@endif
+
+<div class="team-invite-card">
+    <h2 class="team-invite-title">
+        Invite Team Member
+    </h2>
+
+    <p class="team-invite-description">
+        Invite employees or administrators to join
+        {{ $account->name }}.
+    </p>
+
+    <form wire:submit="inviteMember">
+        <div class="team-invite-grid">
+
+            <div class="team-field">
+                <label for="inviteEmail">
+                    Email Address
+                </label>
+
+                <input
+                    id="inviteEmail"
+                    type="email"
+                    class="team-input"
+                    placeholder="employee@company.com"
+                    wire:model="inviteEmail"
+                    autocomplete="email"
+                    required
+                >
+
+                @error('inviteEmail')
+                    <div class="team-error">
+                        {{ $message }}
+                    </div>
+                @enderror
+
+                @error('email')
+                    <div class="team-error">
+                        {{ $message }}
+                    </div>
+                @enderror
+            </div>
+
+            <div class="team-field">
+                <label for="inviteRole">
+                    Assign Role
+                </label>
+
+                <select
+                    id="inviteRole"
+                    class="team-input"
+                    wire:model="inviteRole"
+                >
+                    <option value="employee">
+                        Employee
+                    </option>
+
+                    @if ($account->pivot->role === 'owner')
+                        <option value="admin">
+                            Admin
+                        </option>
+                    @endif
+                </select>
+
+                @error('role')
+                    <div class="team-error">
+                        {{ $message }}
+                    </div>
+                @enderror
+            </div>
+
+        </div>
+
+        <button
+            type="submit"
+            class="team-invite-button"
+            wire:loading.attr="disabled"
+            wire:target="inviteMember"
+        >
+            <span wire:loading.remove wire:target="inviteMember">
+                Send Invitation
+            </span>
+
+            <span wire:loading wire:target="inviteMember">
+                Sending...
+            </span>
+        </button>
+    </form>
+</div>
 
     <div class="team-card">
         <div class="team-card-header">
@@ -194,4 +421,66 @@
             </table>
         </div>
     </div>
+
+<div class="team-pending-card">
+    <div class="team-card-header">
+        <h2>Pending Invitations</h2>
+
+        <span class="team-count">
+            {{ $pendingInvitations->count() }} Pending
+        </span>
+    </div>
+
+    <div class="team-table-wrapper">
+        <table class="team-table">
+            <thead>
+                <tr>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Expires At</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @forelse ($pendingInvitations as $invitation)
+                    <tr wire:key="invitation-{{ $invitation->id }}">
+                        <td>{{ $invitation->email }}</td>
+                        <td>{{ ucfirst($invitation->role) }}</td>
+                        <td>
+                            {{ $invitation->expires_at->format('d M Y, h:i A') }}
+                        </td>
+                        <td>
+                            <span class="team-pending-status">
+                                Pending
+                            </span>
+                        </td>
+
+<td>
+    <button
+        type="button"
+        class="team-revoke-button"
+        wire:click="revokeInvitation({{ $invitation->id }})"
+        wire:confirm="Are you sure you want to revoke this invitation?"
+        wire:loading.attr="disabled"
+        wire:target="revokeInvitation"
+    >
+        Revoke
+    </button>
+</td>
+
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5" class="team-empty">
+                            No pending invitations.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+
 </div>
