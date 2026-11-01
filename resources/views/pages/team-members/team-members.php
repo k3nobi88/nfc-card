@@ -2,6 +2,7 @@
 
 use App\Mail\TeamInvitationMail;
 use App\Services\TeamInvitationService;
+use App\Services\TeamMemberManagementService;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
@@ -126,6 +127,33 @@ public function revokeInvitation(int $invitationId): void
     session()->flash(
         'success',
         'Team invitation has been revoked successfully.'
+    );
+}
+
+public function changeMemberRole(
+    int $memberId,
+    string $newRole,
+    TeamMemberManagementService $service
+): void {
+    // Resolve the current company securely.
+    $account = auth()->user()
+        ->accounts()
+        ->whereKey(session('active_account_id'))
+        ->where('type', 'business')
+        ->where('status', 'active')
+        ->firstOrFail();
+
+    // The service checks ownership and permissions.
+    $service->updateRole(
+        $account,
+        auth()->user(),
+        $memberId,
+        $newRole
+    );
+
+    session()->flash(
+        'success',
+        'Team member role updated successfully.'
     );
 }
 

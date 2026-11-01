@@ -403,12 +403,40 @@
                             </td>
 
                             <td>{{ $member->email }}</td>
+<td>
+    @if (
+        $account->pivot->role === 'owner'
+        && $member->pivot->role !== 'owner'
+    )
+        <select
+            class="team-input"
+            style="max-width: 140px;"
+            wire:change="changeMemberRole({{ $member->id }}, $event.target.value)"
+            wire:confirm="Are you sure you want to change this member's role?"
+            wire:loading.attr="disabled"
+            wire:target="changeMemberRole"
+        >
+            <option
+                value="employee"
+                @selected($member->pivot->role === 'employee')
+            >
+                Employee
+            </option>
 
-                            <td>
-                                <span class="team-role">
-                                    {{ $member->pivot->role }}
-                                </span>
-                            </td>
+            <option
+                value="admin"
+                @selected($member->pivot->role === 'admin')
+            >
+                Admin
+            </option>
+        </select>
+    @else
+        <span class="team-role">
+            {{ ucfirst($member->pivot->role) }}
+        </span>
+    @endif
+</td>
+
                         </tr>
                     @empty
                         <tr>
