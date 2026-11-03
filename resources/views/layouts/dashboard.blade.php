@@ -97,6 +97,31 @@
             text-align: center;
         }
 
+.sidebar-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+}
+
+.sidebar-icon svg {
+    width: 19px;
+    height: 19px;
+    display: block;
+}
+
+.sidebar-link {
+    gap: 13px;
+    font-weight: 500;
+}
+
+.sidebar-link.active {
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.15);
+}
+
+
         .dashboard-main {
             flex: 1;
             min-width: 0;
@@ -282,56 +307,100 @@
         ->where('status', 'active')
         ->first();
 @endphp
+
 <nav class="sidebar-nav">
 
-    
-<a
-    href="{{ $sidebarBusiness ? route('dashboard.business') : route('dashboard') }}"
-    class="sidebar-link {{ request()->routeIs('dashboard', 'dashboard.business') ? 'active' : '' }}"
->
-    <span class="sidebar-icon">▦</span>
-    Overview
-</a>
-
-@if (
-    $sidebarBusiness &&
-    in_array($sidebarBusiness->pivot->role, ['owner', 'admin'], true)
-)
+    <!-- Overview -->
     <a
-        href="{{ route('dashboard.business.team-members') }}"
-        class="sidebar-link {{ request()->routeIs('dashboard.business.team-members') ? 'active' : '' }}"
+        href="{{ $sidebarBusiness ? route('dashboard.business') : route('dashboard') }}"
+        class="sidebar-link {{ request()->routeIs('dashboard', 'dashboard.business') ? 'active' : '' }}"
+        @if(request()->routeIs('dashboard', 'dashboard.business'))
+            aria-current="page"
+        @endif
     >
-        <span class="sidebar-icon">♙</span>
-        Team Members
+        <span class="sidebar-icon">
+            <svg viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+        </span>
+        <span>Overview</span>
     </a>
-@endif
 
+    <!-- Team Management -->
+    @if (
+        $sidebarBusiness &&
+        in_array($sidebarBusiness->pivot->role, ['owner', 'admin'], true)
+    )
+        <a
+            href="{{ route('dashboard.business.team-members') }}"
+            class="sidebar-link {{ request()->routeIs('dashboard.business.team-members') ? 'active' : '' }}"
+            @if(request()->routeIs('dashboard.business.team-members'))
+                aria-current="page"
+            @endif
+        >
+            <span class="sidebar-icon">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+            </span>
+            <span>Team Members</span>
+        </a>
+    @endif
 
+    <!-- Digital Cards -->
     <a
         href="{{ route('dashboard.digital-cards') }}"
         class="sidebar-link {{ request()->routeIs('dashboard.digital-cards') ? 'active' : '' }}"
-        @if(request()->routeIs('dashboard.digital-cards')) aria-current="page" @endif
+        @if(request()->routeIs('dashboard.digital-cards'))
+            aria-current="page"
+        @endif
     >
-        <span class="sidebar-icon">▤</span>
-        Digital Cards
+        <span class="sidebar-icon">
+            <svg viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="3"/>
+                <circle cx="8" cy="11" r="2"/>
+                <path d="M5 17c.5-2 1.5-3 3-3s2.5 1 3 3"/>
+                <path d="M14 9h5"/>
+                <path d="M14 13h5"/>
+            </svg>
+        </span>
+        <span>Digital Cards</span>
     </a>
 
-    <span class="sidebar-link disabled" title="Coming soon">
-        <span class="sidebar-icon">◇</span>
-        NFC Cards
+<!-- My NFC Cards -->
+<a
+    href="{{ route('dashboard.nfc-cards') }}"
+    class="sidebar-link {{ request()->routeIs('dashboard.nfc-cards') ? 'active' : '' }}"
+    @if(request()->routeIs('dashboard.nfc-cards'))
+        aria-current="page"
+    @endif
+>
+    <span class="sidebar-icon">
+        <svg viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="3" width="14" height="18" rx="3"/>
+            <path d="M10 9a4 4 0 0 1 0 6"/>
+            <path d="M13 7a7 7 0 0 1 0 10"/>
+        </svg>
     </span>
-
-    <span class="sidebar-link disabled" title="Coming soon">
-        <span class="sidebar-icon">↗</span>
-        My Links
-    </span>
-
-    <span class="sidebar-link disabled" title="Coming soon">
-        <span class="sidebar-icon">⚙</span>
-        Settings
-    </span>
+    <span>My NFC Cards</span>
+</a>
 
 </nav>
+
 
         </aside>
 
@@ -414,6 +483,110 @@
 
     </div>
 
+    <div
+    x-data="toastSystem()"
+    x-init="
+        @if (session('success'))
+            show({ type: 'success', message: @js(session('success')) })
+        @endif
+
+        @if (session('error'))
+            show({ type: 'error', message: @js(session('error')) })
+        @endif
+    "
+    x-on:toast.window="show($event.detail)"
+
+style="
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 99999;
+    width: min(380px, calc(100vw - 32px));
+    pointer-events: none;
+"
+
+>
+    <template x-for="toast in toasts" :key="toast.id">
+        <div
+            x-show="toast.visible"
+            x-transition:enter="transition ease-out duration-300"
+            x-transition:enter-start="opacity-0 translate-y-2"
+            x-transition:enter-end="opacity-100 translate-y-0"
+            x-transition:leave="transition ease-in duration-200"
+            x-transition:leave-start="opacity-100 translate-y-0"
+            x-transition:leave-end="opacity-0 translate-y-2"
+            class="pointer-events-auto rounded-xl border border-slate-200 bg-white shadow-lg"
+        >
+            <div class="flex items-start gap-3 p-4">
+                <div
+                    class="mt-1 h-2.5 w-2.5 rounded-full"
+                    :class="{
+                        'bg-emerald-500': toast.type === 'success',
+                        'bg-red-500': toast.type === 'error',
+                        'bg-blue-500': toast.type === 'info'
+                    }"
+                ></div>
+
+                <div class="flex-1">
+                    <p class="text-sm font-semibold text-slate-900" x-text="toast.title"></p>
+                    <p class="mt-1 text-sm text-slate-600" x-text="toast.message"></p>
+                </div>
+
+                <button
+                    type="button"
+                    @click="remove(toast.id)"
+                    class="text-slate-400 hover:text-slate-700"
+                >
+                    ✕
+                </button>
+            </div>
+        </div>
+    </template>
+</div>
+
+<script>
+    function toastSystem() {
+        return {
+            toasts: [],
+
+            show(detail) {
+                const id = Date.now() + Math.random();
+
+                const toast = {
+                    id,
+                    type: detail.type ?? 'info',
+                    title: detail.title ?? this.defaultTitle(detail.type ?? 'info'),
+                    message: detail.message ?? '',
+                    visible: true
+                };
+
+                this.toasts.push(toast);
+
+                setTimeout(() => {
+                    this.remove(id);
+                }, 4000);
+            },
+
+            remove(id) {
+                const toast = this.toasts.find(t => t.id === id);
+
+                if (!toast) return;
+
+                toast.visible = false;
+
+                setTimeout(() => {
+                    this.toasts = this.toasts.filter(t => t.id !== id);
+                }, 200);
+            },
+
+            defaultTitle(type) {
+                if (type === 'success') return 'Success';
+                if (type === 'error') return 'Error';
+                return 'Notice';
+            }
+        }
+    }
+</script>
     @livewireScripts
 </body>
 </html>

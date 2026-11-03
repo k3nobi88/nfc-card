@@ -21,6 +21,7 @@ $account = auth()->user()
                 'account' => null,
                 'employeesCount' => 0,
                 'cardsCount' => 0,
+                'activeCardsCount' => 0,
             ];
         }
 
@@ -28,6 +29,9 @@ $account = auth()->user()
             'account' => $account,
             'employeesCount' => $account->users()->count(),
             'cardsCount' => $account->digitalCards()->count(),
+            'activeCardsCount' => $account->digitalCards()
+                ->where('is_active', true)
+                ->count(),
         ];
     }
 };

@@ -700,4 +700,136 @@ public function test_suspended_company_cannot_create_digital_card(): void
     ]);
 }
 
+public function test_personal_workspace_cannot_create_more_than_one_digital_card(): void
+{
+    $user = User::factory()->create();
+
+    $account = Account::create([
+        'name' => 'Personal Workspace',
+        'type' => 'personal',
+        'status' => 'active',
+    ]);
+
+    $account->users()->attach($user->id, [
+        'role' => 'owner',
+    ]);
+
+    Sanctum::actingAs($user);
+
+    // First digital card should be allowed
+    $this->postJson('/api/digital-cards', [
+        'account_id' => $account->id,
+        'slug' => 'personal-first-card',
+        'display_name' => 'My First Card',
+    ])->assertCreated();
+
+    // Second digital card must be rejected
+    $this->postJson('/api/digital-cards', [
+        'account_id' => $account->id,
+        'slug' => 'personal-second-card',
+        'display_name' => 'My Second Card',
+    ])->assertStatus(422);
+
+    // Verify only one card exists
+    $this->assertEquals(
+        1,
+        DigitalCard::where('account_id', $account->id)->count()
+    );
+
+    // Ensure rejected card was not saved
+    $this->assertDatabaseMissing('digital_cards', [
+        'account_id' => $account->id,
+        'slug' => 'personal-second-card',
+    ]);
+}
+
+public function test_business_workspace_can_create_multiple_digital_cards(): void
+{
+    $owner = User::factory()->create();
+
+    $account = Account::create([
+        'name' => 'Test Business',
+        'type' => 'business',
+        'status' => 'active',
+    ]);
+
+    $account->users()->attach($owner->id, [
+        'role' => 'owner',
+    ]);
+
+    Sanctum::actingAs($owner);
+
+    // Create first card
+    $this->postJson('/api/digital-cards', [
+        'account_id' => $account->id,
+        'slug' => 'business-card-one',
+        'display_name' => 'Business Card One',
+    ])->assertCreated();
+
+    // Create second card
+    $this->postJson('/api/digital-cards', [
+        'account_id' => $account->id,
+        'slug' => 'business-card-two',
+        'display_name' => 'Business Card Two',
+    ])->assertCreated();
+
+    // Both cards must belong to this business
+    $this->assertEquals(
+        2,
+        DigitalCard::where('account_id', $account->id)->count()
+    );
+}
+
+public function test_cannot_delete_digital_card_linked_to_nfc_card(): void
+{
+    $user = User::factory()->create();
+
+    $account = Account::create([
+        'name' => 'Test Personal Workspace',
+        'type' => 'personal',
+        'status' => 'active',
+    ]);
+
+    $account->users()->attach($user->id, [
+        'role' => 'owner',
+    ]);
+
+    // Create digital profile
+    $digitalCard = DigitalCard::create([
+        'user_id' => $user->id,
+        'account_id' => $account->id,
+        'slug' => 'linked-profile-test',
+        'display_name' => 'Linked Profile',
+    ]);
+
+    // Provision and claim physical NFC card
+    $provisioned = app(\App\Services\NfcCardProvisioningService::class)
+        ->provision('Test Physical NFC Card');
+
+    $nfcCard = app(\App\Services\NfcCardClaimService::class)
+        ->claim($user, $provisioned['activation_code']);
+
+    // Link NFC card to digital profile
+    $nfcCard->digital_card_id = $digitalCard->id;
+    $nfcCard->save();
+
+    Sanctum::actingAs($user);
+
+    // Attempt to delete linked digital profile
+    $this->deleteJson("/api/digital-cards/{$digitalCard->id}")
+        ->assertStatus(422)
+        ->assertJsonPath('success', false);
+
+    // Digital profile must still exist
+    $this->assertDatabaseHas('digital_cards', [
+        'id' => $digitalCard->id,
+    ]);
+
+    // NFC card must remain linked
+    $this->assertDatabaseHas('nfc_cards', [
+        'id' => $nfcCard->id,
+        'digital_card_id' => $digitalCard->id,
+    ]);
+}
+
 }

@@ -132,6 +132,17 @@ public function store(Request $request)
 
         abort_unless($allowed, 403, 'Permission denied.');
 
+if (
+    $account->type === 'personal'
+    && $account->digitalCards()->exists()
+) {
+    abort(
+        422,
+        'Personal workspace is limited to one digital card.'
+    );
+}
+
+
         $validated['user_id'] = $targetUserId;
         $validated['account_id'] = $account->id;
 
@@ -261,10 +272,20 @@ $card = DigitalCard::query()
     })
     ->findOrFail($id);
 
+
 Gate::authorize('delete', $card);
 
-    // Delete digital card
-    $card->delete();
+// Prevent deleting a profile linked to an NFC card
+if ($card->nfcCards()->exists()) {
+    return response()->json([
+        'success' => false,
+        'message' => 'Cannot delete this profile because it is linked to an NFC card. Unlink the NFC card first.',
+    ], 422);
+}
+
+// Delete digital card
+$card->delete();
+
 
     return response()->json([
         'success' => true,

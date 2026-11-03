@@ -10,9 +10,17 @@ class PublicCardController extends Controller
     public function show(string $slug): View
     {
         // Find an active digital card
-        $card = DigitalCard::where('slug', $slug)
-            ->where('is_active', true)
-            ->firstOrFail();
+
+$card = DigitalCard::where('slug', $slug)
+    ->where('is_active', true)
+    ->where(function ($query) {
+        $query->whereNull('account_id')
+            ->orWhereHas('account', function ($accountQuery) {
+                $accountQuery->where('status', 'active');
+            });
+    })
+    ->firstOrFail();
+
 
         // Load active social links and custom links
         $card->load([

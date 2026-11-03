@@ -11,9 +11,17 @@ class VCardController extends Controller
     public function download(string $slug)
     {
         // Only active cards can be downloaded
-        $card = DigitalCard::where('slug', $slug)
-            ->where('is_active', true)
-            ->firstOrFail();
+
+$card = DigitalCard::where('slug', $slug)
+    ->where('is_active', true)
+    ->where(function ($query) {
+        $query->whereNull('account_id')
+            ->orWhereHas('account', function ($accountQuery) {
+                $accountQuery->where('status', 'active');
+            });
+    })
+    ->firstOrFail();
+
 
         // Create vCard
         $vcard = new VCard([

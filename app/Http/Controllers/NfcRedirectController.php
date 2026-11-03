@@ -13,9 +13,18 @@ class NfcRedirectController extends Controller
         $nfcCard = NfcCard::query()
             ->where('token', $token)
             ->where('is_active', true)
-            ->whereHas('digitalCard', function ($query) {
-                $query->where('is_active', true);
-            })
+
+->whereHas('digitalCard', function ($query) {
+    $query->where('is_active', true)
+        ->where(function ($profileQuery) {
+            $profileQuery
+                ->whereNull('account_id')
+                ->orWhereHas('account', function ($accountQuery) {
+                    $accountQuery->where('status', 'active');
+                });
+        });
+})
+
             ->with('digitalCard')
             ->firstOrFail();
 

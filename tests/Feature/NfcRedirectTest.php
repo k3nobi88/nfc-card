@@ -127,4 +127,44 @@ class NfcRedirectTest extends TestCase
             $nfcCard->fresh()->token
         );
     }
+public function test_suspended_workspace_nfc_card_cannot_redirect(): void
+{
+    $user = User::factory()->create();
+
+    // Create active business workspace
+    $account = \App\Models\Account::create([
+        'name' => 'Test Business',
+        'type' => 'business',
+        'status' => 'active',
+    ]);
+
+    $account->users()->attach($user->id, [
+        'role' => 'owner',
+    ]);
+
+    // Create active business profile
+    $profile = \App\Models\DigitalCard::create([
+        'user_id' => $user->id,
+        'account_id' => $account->id,
+        'slug' => 'suspended-business-nfc',
+        'display_name' => 'Business Profile',
+        'is_active' => true,
+    ]);
+
+    // NFC card is already active and linked
+    $nfcCard = $user->nfcCards()->create([
+        'digital_card_id' => $profile->id,
+        'is_active' => true,
+    ]);
+
+    // Business workspace gets suspended
+    $account->update([
+        'status' => 'suspended',
+    ]);
+
+    // Public NFC tap must no longer redirect
+    $this->get("/n/{$nfcCard->token}")
+        ->assertNotFound();
+}
+
 }

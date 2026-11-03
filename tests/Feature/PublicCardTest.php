@@ -212,5 +212,121 @@ public function test_public_profile_shows_only_active_custom_links_in_order(): v
         ->assertSeeText('My Links');
 }
 
+public function test_suspended_workspace_public_profile_returns_404(): void
+{
+    $user = \App\Models\User::factory()->create();
+
+    $account = \App\Models\Account::create([
+        'name' => 'Suspended Business',
+        'type' => 'business',
+        'status' => 'active',
+    ]);
+
+    $account->users()->attach($user->id, [
+        'role' => 'owner',
+    ]);
+
+    $profile = \App\Models\DigitalCard::create([
+        'user_id' => $user->id,
+        'account_id' => $account->id,
+        'slug' => 'suspended-business-profile',
+        'display_name' => 'Business Profile',
+        'is_active' => true,
+    ]);
+
+    // Public profile works while workspace is active.
+    $this->get("/cards/{$profile->slug}")
+        ->assertOk();
+
+    // Suspend the workspace.
+    $account->update([
+        'status' => 'suspended',
+    ]);
+
+    // Direct public URL must no longer work.
+    $this->get("/cards/{$profile->slug}")
+        ->assertNotFound();
+}
+
+
+public function test_suspended_workspace_qrcode_returns_404(): void
+{
+    $user = \App\Models\User::factory()->create();
+
+    // Create active business workspace
+    $account = \App\Models\Account::create([
+        'name' => 'QR Test Business',
+        'type' => 'business',
+        'status' => 'active',
+    ]);
+
+    $account->users()->attach($user->id, [
+        'role' => 'owner',
+    ]);
+
+    // Create active digital profile
+    $profile = \App\Models\DigitalCard::create([
+        'user_id' => $user->id,
+        'account_id' => $account->id,
+        'slug' => 'suspended-business-qr',
+        'display_name' => 'Business QR Profile',
+        'is_active' => true,
+    ]);
+
+    // QR Code should work while workspace is active
+    $this->get("/api/cards/{$profile->slug}/qrcode")
+        ->assertOk()
+        ->assertHeader('Content-Type', 'image/svg+xml');
+
+    // Suspend business workspace
+    $account->update([
+        'status' => 'suspended',
+    ]);
+
+    // QR Code must no longer be generated
+    $this->get("/api/cards/{$profile->slug}/qrcode")
+        ->assertNotFound();
+}
+
+
+public function test_suspended_workspace_vcard_returns_404(): void
+{
+    $user = \App\Models\User::factory()->create();
+
+    // Create active business workspace
+    $account = \App\Models\Account::create([
+        'name' => 'vCard Test Business',
+        'type' => 'business',
+        'status' => 'active',
+    ]);
+
+    $account->users()->attach($user->id, [
+        'role' => 'owner',
+    ]);
+
+    // Create active digital profile
+    $profile = \App\Models\DigitalCard::create([
+        'user_id' => $user->id,
+        'account_id' => $account->id,
+        'slug' => 'suspended-business-vcard',
+        'display_name' => 'Business vCard Profile',
+        'contact_email' => 'test@example.com',
+        'is_active' => true,
+    ]);
+
+    // vCard works while workspace is active
+    $this->get("/api/cards/{$profile->slug}/vcard")
+        ->assertOk()
+        ->assertHeader('Content-Type', 'text/vcard; charset=utf-8');
+
+    // Suspend business workspace
+    $account->update([
+        'status' => 'suspended',
+    ]);
+
+    // vCard must no longer be downloadable
+    $this->get("/api/cards/{$profile->slug}/vcard")
+        ->assertNotFound();
+}
 
 }

@@ -14,9 +14,17 @@ class QrCodeController extends Controller
     public function generate(string $slug)
     {
         // Find active digital card
-        $card = DigitalCard::where('slug', $slug)
-            ->where('is_active', true)
-            ->firstOrFail();
+
+$card = DigitalCard::where('slug', $slug)
+    ->where('is_active', true)
+    ->where(function ($query) {
+        $query->whereNull('account_id')
+            ->orWhereHas('account', function ($accountQuery) {
+                $accountQuery->where('status', 'active');
+            });
+    })
+    ->firstOrFail();
+
 
         // Generate public profile URL
         $profileUrl = url('/cards/' . $card->slug);

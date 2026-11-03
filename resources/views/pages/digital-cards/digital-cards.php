@@ -58,6 +58,20 @@ $allowed = (
 
 abort_unless($allowed, 403, 'Permission denied.');
 
+
+if (
+    $account->type === 'personal'
+    && $account->digitalCards()->exists()
+) {
+    $this->dispatch(
+        'toast',
+        type: 'error',
+        message: 'Personal workspace is limited to one digital card.'
+    );
+
+    return;
+}
+
 // Create card under the selected workspace
 $account->digitalCards()->create([
     'user_id' => auth()->id(),
@@ -77,10 +91,11 @@ $account->digitalCards()->create([
             'showCreateForm'
         );
 
-        session()->flash(
-            'success',
-            'Digital card created successfully.'
-        );
+        $this->dispatch(
+    'toast',
+    type: 'success',
+    message: 'Digital card created successfully.'
+);
     }
 
 

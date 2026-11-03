@@ -301,4 +301,113 @@ public function test_business_workspace_cannot_delete_personal_card(): void
     ]);
 }
 
+public function test_business_workspace_cannot_link_personal_profile_to_nfc_card(): void
+{
+    $user = User::factory()->create();
+
+    // Create Personal Workspace
+    $personal = Account::create([
+        'name' => 'Personal Workspace',
+        'type' => 'personal',
+        'status' => 'active',
+    ]);
+
+    $personal->users()->attach($user->id, [
+        'role' => 'owner',
+    ]);
+
+    // Create Business Workspace
+    $business = Account::create([
+        'name' => 'Business Workspace',
+        'type' => 'business',
+        'status' => 'active',
+    ]);
+
+    $business->users()->attach($user->id, [
+        'role' => 'owner',
+    ]);
+
+    // Create digital card inside Personal Workspace
+    $personalCard = DigitalCard::create([
+        'user_id' => $user->id,
+        'account_id' => $personal->id,
+        'slug' => 'personal-nfc-security-test',
+        'display_name' => 'Private Personal Profile',
+    ]);
+
+    // Provision and claim physical NFC card
+    $provisioned = app(\App\Services\NfcCardProvisioningService::class)
+        ->provision('Security Test NFC');
+
+    $nfcCard = app(\App\Services\NfcCardClaimService::class)
+        ->claim($user, $provisioned['activation_code']);
+
+    // Login and select Business Workspace
+    $this->actingAs($user)
+        ->withSession([
+            'active_account_id' => $business->id,
+        ]);
+
+    // Attempt to link Personal profile from Business Workspace
+    Livewire::test('pages::nfc-cards')
+        ->set('selectedDigitalCardId', (string) $personalCard->id)
+        ->call('linkDigitalProfile', $nfcCard->id)
+        ->assertNotFound();
+
+    // NFC card must remain unlinked
+    $this->assertDatabaseHas('nfc_cards', [
+        'id' => $nfcCard->id,
+        'digital_card_id' => null,
+    ]);
+}
+
+public function test_business_workspace_can_link_own_profile_to_nfc_card(): void
+{
+    $user = User::factory()->create();
+
+    $business = Account::create([
+        'name' => 'Test Business',
+        'type' => 'business',
+        'status' => 'active',
+    ]);
+
+    $business->users()->attach($user->id, [
+        'role' => 'owner',
+    ]);
+
+    // Create profile in Business Workspace
+    $digitalCard = DigitalCard::create([
+        'user_id' => $user->id,
+        'account_id' => $business->id,
+        'slug' => 'business-nfc-link-test',
+        'display_name' => 'Business Profile',
+    ]);
+
+    // Provision and claim physical NFC card
+    $provisioned = app(\App\Services\NfcCardProvisioningService::class)
+        ->provision('Business NFC Card');
+
+    $nfcCard = app(\App\Services\NfcCardClaimService::class)
+        ->claim($user, $provisioned['activation_code']);
+
+    // Select Business Workspace
+    $this->actingAs($user)
+        ->withSession([
+            'active_account_id' => $business->id,
+        ]);
+
+    // Link a profile from the same workspace
+    Livewire::test('pages::nfc-cards')
+        ->set('selectedDigitalCardId', (string) $digitalCard->id)
+        ->call('linkDigitalProfile', $nfcCard->id)
+        ->assertHasNoErrors();
+
+    // Verify NFC card is linked correctly
+    $this->assertDatabaseHas('nfc_cards', [
+        'id' => $nfcCard->id,
+        'user_id' => $user->id,
+        'digital_card_id' => $digitalCard->id,
+    ]);
+}
+
 }

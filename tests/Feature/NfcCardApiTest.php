@@ -319,4 +319,198 @@ public function test_nfc_api_does_not_expose_activation_code_hash(): void
     ]);
 }
 
+public function test_cannot_link_nfc_card_to_suspended_workspace_profile(): void
+{
+    $user = User::factory()->create();
+
+    // Create suspended business workspace
+    $account = \App\Models\Account::create([
+        'name' => 'Suspended Business',
+        'type' => 'business',
+        'status' => 'suspended',
+    ]);
+
+    $account->users()->attach($user->id, [
+        'role' => 'owner',
+    ]);
+
+    // Create digital profile under suspended workspace
+    $profile = \App\Models\DigitalCard::create([
+        'user_id' => $user->id,
+        'account_id' => $account->id,
+        'slug' => 'suspended-nfc-profile',
+        'display_name' => 'Suspended Profile',
+    ]);
+
+    // Create user's NFC card
+    $nfcCard = $user->nfcCards()->create([
+        'label' => 'Security Test NFC',
+    ]);
+
+    Sanctum::actingAs($user);
+
+    // Attempt to link suspended workspace profile
+    $this->patchJson("/api/nfc-cards/{$nfcCard->id}", [
+        'digital_card_id' => $profile->id,
+    ])->assertStatus(422);
+
+    // NFC card must remain unlinked
+    $this->assertDatabaseHas('nfc_cards', [
+        'id' => $nfcCard->id,
+        'digital_card_id' => null,
+    ]);
+}
+
+public function test_cannot_activate_nfc_card_without_linked_profile(): void
+{
+    $user = User::factory()->create();
+
+    // Provision a physical NFC card
+    $provisioned = app(\App\Services\NfcCardProvisioningService::class)
+        ->provision('Activation Test NFC');
+
+    // Claim the card
+    $nfcCard = app(\App\Services\NfcCardClaimService::class)
+        ->claim($user, $provisioned['activation_code']);
+
+    Sanctum::actingAs($user);
+
+    // Try to activate without linking a profile
+    $this->patchJson("/api/nfc-cards/{$nfcCard->id}", [
+        'is_active' => true,
+    ])->assertStatus(422);
+
+    // NFC card must remain inactive
+    $this->assertDatabaseHas('nfc_cards', [
+        'id' => $nfcCard->id,
+        'digital_card_id' => null,
+        'is_active' => false,
+    ]);
+}
+
+public function test_unlinking_profile_automatically_deactivates_nfc_card(): void
+{
+    $user = User::factory()->create();
+
+    $profile = $this->createDigitalCard(
+        $user,
+        'unlink-deactivation-test'
+    );
+
+    // Create NFC card that is active and linked.
+    $nfcCard = $user->nfcCards()->create([
+        'digital_card_id' => $profile->id,
+        'is_active' => true,
+    ]);
+
+    Sanctum::actingAs($user);
+
+    // Unlink the profile.
+    $this->patchJson("/api/nfc-cards/{$nfcCard->id}", [
+        'digital_card_id' => null,
+    ])->assertOk();
+
+    // NFC card must be inactive and unlinked.
+    $this->assertDatabaseHas('nfc_cards', [
+        'id' => $nfcCard->id,
+        'digital_card_id' => null,
+        'is_active' => false,
+    ]);
+}
+
+public function test_cannot_activate_nfc_card_with_inactive_profile(): void
+{
+    $user = User::factory()->create();
+
+    // Create an inactive digital profile.
+    $profile = $this->createDigitalCard(
+        $user,
+        'inactive-activation-test'
+    );
+
+    $profile->update([
+        'is_active' => false,
+    ]);
+
+    // Provision and claim a physical NFC card.
+    $provisioned = app(\App\Services\NfcCardProvisioningService::class)
+        ->provision('Inactive Profile Test');
+
+    $nfcCard = app(\App\Services\NfcCardClaimService::class)
+        ->claim($user, $provisioned['activation_code']);
+
+    // Link the inactive profile for this test.
+    $nfcCard->update([
+        'digital_card_id' => $profile->id,
+    ]);
+
+    Sanctum::actingAs($user);
+
+    // Activation must be rejected.
+    $this->patchJson("/api/nfc-cards/{$nfcCard->id}", [
+        'is_active' => true,
+    ])->assertStatus(422);
+
+    // NFC card must remain inactive.
+    $this->assertDatabaseHas('nfc_cards', [
+        'id' => $nfcCard->id,
+        'digital_card_id' => $profile->id,
+        'is_active' => false,
+    ]);
+}
+
+public function test_cannot_activate_nfc_card_when_workspace_is_suspended(): void
+{
+    $user = User::factory()->create();
+
+    $account = \App\Models\Account::create([
+        'name' => 'Test Business',
+        'type' => 'business',
+        'status' => 'active',
+    ]);
+
+    $account->users()->attach($user->id, [
+        'role' => 'owner',
+    ]);
+
+    $profile = \App\Models\DigitalCard::create([
+        'user_id' => $user->id,
+        'account_id' => $account->id,
+        'slug' => 'suspended-activation-test',
+        'display_name' => 'Business Profile',
+        'is_active' => true,
+    ]);
+
+    // Provision and claim NFC card
+    $provisioned = app(\App\Services\NfcCardProvisioningService::class)
+        ->provision('Workspace Suspension Test');
+
+    $nfcCard = app(\App\Services\NfcCardClaimService::class)
+        ->claim($user, $provisioned['activation_code']);
+
+    // Link profile while workspace is active
+    $nfcCard->update([
+        'digital_card_id' => $profile->id,
+    ]);
+
+    // Business gets suspended
+    $account->update([
+        'status' => 'suspended',
+    ]);
+
+    Sanctum::actingAs($user);
+
+    // Activation must be rejected
+    $this->patchJson("/api/nfc-cards/{$nfcCard->id}", [
+        'is_active' => true,
+    ])->assertStatus(422);
+
+    // NFC must remain inactive
+    $this->assertDatabaseHas('nfc_cards', [
+        'id' => $nfcCard->id,
+        'digital_card_id' => $profile->id,
+        'is_active' => false,
+    ]);
+}
+
 }
