@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\DigitalCard;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class NfcCardController extends Controller
 {
@@ -74,86 +76,108 @@ class NfcCardController extends Controller
             'is_active' => ['sometimes', 'boolean'],
         ]);
 
-if (
-    isset($validated['digital_card_id'])
-) {
-    $digitalCard = \App\Models\DigitalCard::findOrFail(
-        $validated['digital_card_id']
-    );
+        if (
+            isset($validated['digital_card_id'])
+        ) {
+            $digitalCard = DigitalCard::findOrFail(
+                $validated['digital_card_id']
+            );
 
-    // Legacy profiles without a workspace remain supported.
-    if ($digitalCard->account_id !== null) {
-        $hasActiveWorkspace = $request->user()
-            ->accounts()
-            ->whereKey($digitalCard->account_id)
-            ->where('status', 'active')
-            ->exists();
+            // Prevent linking profiles from different workspaces.
+            if (
+                $card->account_id !== null
+                && (int) $digitalCard->account_id !== (int) $card->account_id
+            ) {
+                throw ValidationException::withMessages([
+                    'digital_card_id' => 'The selected digital profile belongs to a different workspace.',
+                ]);
+            }
 
-        if (! $hasActiveWorkspace) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'digital_card_id' =>
-                    'The selected digital profile belongs to an inactive or inaccessible workspace.',
+            // Legacy profiles without a workspace remain supported.
+            if ($digitalCard->account_id !== null) {
+                $hasActiveWorkspace = $request->user()
+                    ->accounts()
+                    ->whereKey($digitalCard->account_id)
+                    ->where('status', 'active')
+                    ->exists();
+
+                if (! $hasActiveWorkspace) {
+                    throw ValidationException::withMessages([
+                        'digital_card_id' => 'The selected digital profile belongs to an inactive or inaccessible workspace.',
+                    ]);
+                }
+            }
+        }
+
+        $linkedProfileId = array_key_exists('digital_card_id', $validated)
+            ? $validated['digital_card_id']
+            : $card->digital_card_id;
+
+        if (
+            ($validated['is_active'] ?? false)
+            && $linkedProfileId !== null
+        ) {
+            $linkedProfile = DigitalCard::find($linkedProfileId);
+
+            if (! $linkedProfile || ! $linkedProfile->is_active) {
+                throw ValidationException::withMessages([
+                    'is_active' => 'Cannot activate NFC card because the linked digital profile is inactive.',
+                ]);
+            }
+        }
+
+        // NFC card must have a linked profile before activation.
+        if (
+            ($validated['is_active'] ?? false)
+            && $linkedProfileId === null
+        ) {
+            throw ValidationException::withMessages([
+                'is_active' => 'Please link a digital profile before activating this NFC card.',
             ]);
         }
-    }
-}
 
-$linkedProfileId = array_key_exists('digital_card_id', $validated)
-    ? $validated['digital_card_id']
-    : $card->digital_card_id;
-
-if (
-    ($validated['is_active'] ?? false)
-    && $linkedProfileId !== null
-) {
-    $linkedProfile = \App\Models\DigitalCard::find($linkedProfileId);
-
-    if (! $linkedProfile || ! $linkedProfile->is_active) {
-        throw \Illuminate\Validation\ValidationException::withMessages([
-            'is_active' => 'Cannot activate NFC card because the linked digital profile is inactive.',
-        ]);
-    }
-}
-
-// NFC card must have a linked profile before activation.
-if (
-    ($validated['is_active'] ?? false)
-    && $linkedProfileId === null
-) {
-    throw \Illuminate\Validation\ValidationException::withMessages([
-        'is_active' => 'Please link a digital profile before activating this NFC card.',
-    ]);
-}
-
-if (
-    array_key_exists('digital_card_id', $validated)
-    && $validated['digital_card_id'] === null
-) {
-    $validated['is_active'] = false;
-}
-
-if (
-    ($validated['is_active'] ?? false)
-    && $linkedProfileId !== null
-) {
-    $activationProfile = \App\Models\DigitalCard::find(
-        $linkedProfileId
-    );
-
-    if ($activationProfile && $activationProfile->account_id !== null) {
-        $hasActiveWorkspace = $request->user()
-            ->accounts()
-            ->whereKey($activationProfile->account_id)
-            ->where('status', 'active')
-            ->exists();
-
-        if (! $hasActiveWorkspace) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'is_active' => 'Cannot activate NFC card because the linked workspace is suspended or inaccessible.',
-            ]);
+        if (
+            array_key_exists('digital_card_id', $validated)
+            && $validated['digital_card_id'] === null
+        ) {
+            $validated['is_active'] = false;
         }
-    }
-}
+
+        if (
+            ($validated['is_active'] ?? false)
+            && $linkedProfileId !== null
+        ) {
+            $activationProfile = DigitalCard::find(
+                $linkedProfileId
+            );
+
+            // Prevent activating an NFC card linked to another workspace.
+            if (
+                $card->account_id !== null
+                && (
+                    ! $activationProfile
+                    || (int) $activationProfile->account_id !== (int) $card->account_id
+                )
+            ) {
+                throw ValidationException::withMessages([
+                    'is_active' => 'Cannot activate NFC card because the linked profile belongs to a different workspace.',
+                ]);
+            }
+
+            if ($activationProfile && $activationProfile->account_id !== null) {
+                $hasActiveWorkspace = $request->user()
+                    ->accounts()
+                    ->whereKey($activationProfile->account_id)
+                    ->where('status', 'active')
+                    ->exists();
+
+                if (! $hasActiveWorkspace) {
+                    throw ValidationException::withMessages([
+                        'is_active' => 'Cannot activate NFC card because the linked workspace is suspended or inaccessible.',
+                    ]);
+                }
+            }
+        }
 
         $card->update($validated);
 

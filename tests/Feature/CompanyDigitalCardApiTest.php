@@ -63,7 +63,7 @@ class CompanyDigitalCardApiTest extends TestCase
         ]);
     }
 
-    
+
 public function test_employee_cannot_update_another_employees_card(): void
 {
     // Create two employees
@@ -806,8 +806,14 @@ public function test_cannot_delete_digital_card_linked_to_nfc_card(): void
     $provisioned = app(\App\Services\NfcCardProvisioningService::class)
         ->provision('Test Physical NFC Card');
 
-    $nfcCard = app(\App\Services\NfcCardClaimService::class)
-        ->claim($user, $provisioned['activation_code']);
+
+$nfcCard = app(\App\Services\NfcCardClaimService::class)
+    ->claim(
+        $user,
+        $provisioned['activation_code'],
+        $account->id
+    );
+
 
     // Link NFC card to digital profile
     $nfcCard->digital_card_id = $digitalCard->id;

@@ -307,13 +307,36 @@
         }
     </style>
 
-    @php
+
+
+@php
+    $activeAccountId = session('active_account_id');
+
+    if ($activeAccountId === null) {
+        $cards = collect();
+    } else {
         $cards = auth()->user()
             ->nfcCards()
+            ->where(function ($query) use ($activeAccountId) {
+                // NFC cards assigned to the current workspace.
+                $query->where('account_id', $activeAccountId)
+
+                    // Compatibility for older linked NFC cards.
+                    ->orWhere(function ($legacyQuery) use ($activeAccountId) {
+                        $legacyQuery
+                            ->whereNull('account_id')
+                            ->whereNotNull('digital_card_id')
+                            ->whereHas('digitalCard', function ($profileQuery) use ($activeAccountId) {
+                                $profileQuery->where('account_id', $activeAccountId);
+                            });
+                    });
+            })
             ->with('digitalCard')
             ->latest()
             ->get();
-    @endphp
+    }
+@endphp
+
 
     <header class="nfc-header">
         <div>
@@ -461,6 +484,27 @@
 >
     {{ $card->digital_card_id ? 'Change Profile' : 'Link Profile' }}
 </button>
+
+@if ($card->is_active || $card->digital_card_id)
+    <button
+        type="button"
+        wire:click="toggleNfcStatus({{ $card->id }})"
+        wire:loading.attr="disabled"
+        wire:target="toggleNfcStatus({{ $card->id }})"
+        class="nfc-action"
+        style="
+            display: block;
+            margin-top: 10px;
+            padding: 0;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: {{ $card->is_active ? '#dc2626' : '#16a34a' }};
+        "
+    >
+        {{ $card->is_active ? 'Deactivate NFC' : 'Activate NFC' }}
+    </button>
+@endif
 
                 </div>
             </div>
