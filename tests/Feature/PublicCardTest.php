@@ -5,17 +5,19 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use Tests\Concerns\CreatesActivatedNfcCard;
 
 class PublicCardTest extends TestCase
 {
     use RefreshDatabase;
+    use CreatesActivatedNfcCard;
 
     // Test active digital card profile
     public function test_active_card_profile_can_be_viewed(): void
     {
         $user = User::factory()->create();
 
-        $user->digitalCards()->create([
+        $card = $user->digitalCards()->create([
             'slug' => 'john-doe',
             'display_name' => 'John Doe',
             'job_title' => 'Software Developer',
@@ -26,7 +28,7 @@ class PublicCardTest extends TestCase
             'website' => 'https://example.com',
             'is_active' => true,
         ]);
-
+$this->attachActivatedNfcCard($card);
         $response = $this->get('/cards/john-doe');
 
         $response->assertOk()
@@ -45,12 +47,13 @@ class PublicCardTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $user->digitalCards()->create([
+        $card = $user->digitalCards()->create([
             'slug' => 'jane-doe',
             'display_name' => 'Jane Doe',
             'is_active' => true,
         ]);
 
+        $this->attachActivatedNfcCard($card);
         $response = $this->get('/cards/jane-doe');
 
         $response->assertOk()
@@ -92,12 +95,13 @@ class PublicCardTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $user->digitalCards()->create([
+        $card = $user->digitalCards()->create([
             'slug' => 'public-user',
             'display_name' => 'Public User',
             'is_active' => true,
         ]);
 
+        $this->attachActivatedNfcCard($card);
         $this->get('/cards/public-user')
             ->assertOk()
             ->assertSeeText('Public User');
@@ -108,20 +112,21 @@ class PublicCardTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $user->digitalCards()->create([
+        $card = $user->digitalCards()->create([
             'slug' => 'safe-card',
             'display_name' => 'Safe User',
             'bio' => '<script>alert("test")</script>',
             'is_active' => true,
         ]);
 
+        $this->attachActivatedNfcCard($card);
         $this->get('/cards/safe-card')
             ->assertOk()
             ->assertSee('&lt;script&gt;', false)
             ->assertDontSee('<script>', false);
     }
 
-    
+
 public function test_public_profile_shows_only_active_social_links_in_order(): void
 {
     $user = User::factory()->create();
@@ -132,6 +137,7 @@ public function test_public_profile_shows_only_active_social_links_in_order(): v
         'is_active' => true,
     ]);
 
+    $this->attachActivatedNfcCard($card);
     $card->socialLinks()->create([
         'platform' => 'linkedin',
         'label' => 'LinkedIn Demo',
@@ -177,6 +183,7 @@ public function test_public_profile_shows_only_active_custom_links_in_order(): v
         'is_active' => true,
     ]);
 
+    $this->attachActivatedNfcCard($card);
     $card->customLinks()->create([
         'title' => 'Book Appointment',
         'description' => 'Schedule a meeting',
@@ -234,6 +241,7 @@ public function test_suspended_workspace_public_profile_returns_404(): void
         'is_active' => true,
     ]);
 
+    $this->attachActivatedNfcCard($profile);
     // Public profile works while workspace is active.
     $this->get("/cards/{$profile->slug}")
         ->assertOk();
@@ -273,6 +281,7 @@ public function test_suspended_workspace_qrcode_returns_404(): void
         'is_active' => true,
     ]);
 
+    $this->attachActivatedNfcCard($profile);
     // QR Code should work while workspace is active
     $this->get("/api/cards/{$profile->slug}/qrcode")
         ->assertOk()
@@ -314,6 +323,7 @@ public function test_suspended_workspace_vcard_returns_404(): void
         'is_active' => true,
     ]);
 
+    $this->attachActivatedNfcCard($profile);
     // vCard works while workspace is active
     $this->get("/api/cards/{$profile->slug}/vcard")
         ->assertOk()
@@ -327,6 +337,58 @@ public function test_suspended_workspace_vcard_returns_404(): void
     // vCard must no longer be downloadable
     $this->get("/api/cards/{$profile->slug}/vcard")
         ->assertNotFound();
+}
+
+public function test_profile_without_nfc_card_returns_404(): void
+{
+    $user = User::factory()->create();
+
+    $user->digitalCards()->create([
+        'slug' => 'digital-only-profile',
+        'display_name' => 'Digital Only User',
+        'is_active' => true,
+    ]);
+
+    $this->get('/cards/digital-only-profile')
+        ->assertNotFound();
+}
+
+public function test_public_access_follows_nfc_activation_status(): void
+{
+    $user = User::factory()->create();
+
+    $profile = $user->digitalCards()->create([
+        'slug' => 'nfc-activation-test',
+        'display_name' => 'NFC Activation Test',
+        'is_active' => true,
+    ]);
+
+    $nfcCard = $this->attachActivatedNfcCard($profile);
+
+    $urls = [
+        '/cards/nfc-activation-test',
+        '/api/cards/nfc-activation-test/qrcode',
+        '/api/cards/nfc-activation-test/vcard',
+    ];
+
+    // Active NFC: public access is allowed.
+    foreach ($urls as $url) {
+        $this->get($url)->assertOk();
+    }
+
+    // Deactivate NFC: all public endpoints must be locked.
+    $nfcCard->update(['is_active' => false]);
+
+    foreach ($urls as $url) {
+        $this->get($url)->assertNotFound();
+    }
+
+    // Reactivate NFC: public access is restored.
+    $nfcCard->update(['is_active' => true]);
+
+    foreach ($urls as $url) {
+        $this->get($url)->assertOk();
+    }
 }
 
 }

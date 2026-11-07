@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Builder;
 
 class DigitalCard extends Model
 {
@@ -35,7 +36,7 @@ class DigitalCard extends Model
     {
         return $this->belongsTo(User::class);
     }
-    
+
 public function account(): BelongsTo
 {
     return $this->belongsTo(Account::class);
@@ -56,4 +57,35 @@ public function account(): BelongsTo
     {
         return $this->hasMany(NfcCard::class);
     }
+
+public function scopePubliclyAccessible(Builder $query): Builder
+{
+    return $query
+        ->where('is_active', true)
+        ->where(function (Builder $query) {
+            $query->whereNull('account_id')
+                ->orWhereHas('account', function (Builder $account) {
+                    $account->where('status', 'active');
+                });
+        })
+        ->whereHas('nfcCards', function (Builder $nfcQuery) {
+            $nfcQuery
+                ->where('is_active', true)
+                ->whereNotNull('user_id')
+                ->whereNotNull('claimed_at')
+                ->where(function (Builder $workspaceQuery) {
+                    $workspaceQuery
+                        ->whereColumn(
+                            'nfc_cards.account_id',
+                            'digital_cards.account_id'
+                        )
+                        ->orWhere(function (Builder $legacyQuery) {
+                            $legacyQuery
+                                ->whereNull('nfc_cards.account_id')
+                                ->whereNull('digital_cards.account_id');
+                        });
+                });
+        });
+}
+
 }

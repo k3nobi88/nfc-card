@@ -5,17 +5,19 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use Tests\Concerns\CreatesActivatedNfcCard;
 
 class VCardApiTest extends TestCase
 {
     use RefreshDatabase;
+    use CreatesActivatedNfcCard;
 
     // Test downloading a valid vCard
     public function test_can_download_vcard(): void
     {
         $user = User::factory()->create();
 
-        $user->digitalCards()->create([
+        $card = $user->digitalCards()->create([
             'slug' => 'john-doe',
             'display_name' => 'John Doe',
             'job_title' => 'Software Developer',
@@ -25,6 +27,7 @@ class VCardApiTest extends TestCase
             'website' => 'https://example.com',
         ]);
 
+        $this->attachActivatedNfcCard($card);
         $response = $this->get('/api/cards/john-doe/vcard');
 
         $response->assertOk()
@@ -61,12 +64,13 @@ class VCardApiTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $user->digitalCards()->create([
+        $card = $user->digitalCards()->create([
             'slug' => 'inactive-card',
             'display_name' => 'Inactive User',
             'is_active' => false,
         ]);
 
+        $this->attachActivatedNfcCard($card);
         $this->get('/api/cards/inactive-card/vcard')
             ->assertNotFound();
     }
@@ -83,13 +87,29 @@ class VCardApiTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $user->digitalCards()->create([
+        $card = $user->digitalCards()->create([
             'slug' => 'public-card',
             'display_name' => 'Public User',
             'is_active' => true,
         ]);
 
+        $this->attachActivatedNfcCard($card);
         $this->get('/api/cards/public-card/vcard')
             ->assertOk();
     }
+
+public function test_profile_without_nfc_cannot_download_vcard(): void
+{
+    $user = \App\Models\User::factory()->create();
+
+    $user->digitalCards()->create([
+        'slug' => 'vcard-without-nfc',
+        'display_name' => 'vCard Without NFC',
+        'is_active' => true,
+    ]);
+
+    $this->get('/api/cards/vcard-without-nfc/vcard')
+        ->assertNotFound();
+}
+
 }
