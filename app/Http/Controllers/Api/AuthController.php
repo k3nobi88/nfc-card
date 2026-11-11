@@ -7,6 +7,9 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Auth\Events\Registered;
+use App\Models\Account;
+use Illuminate\Support\Facades\DB;
 
 class AuthController extends Controller
 {
@@ -23,13 +26,30 @@ class AuthController extends Controller
             ],
         ]);
 
-        // Create new user
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => strtolower($validated['email']),
-            'password' => Hash::make($validated['password']),
-        ]);
 
+// Create user and personal workspace together.
+$user = DB::transaction(function () use ($validated) {
+    $user = User::create([
+        'name' => $validated['name'],
+        'email' => strtolower($validated['email']),
+        'password' => Hash::make($validated['password']),
+    ]);
+
+    $workspace = Account::create([
+        'name' => $user->name . "'s Workspace",
+        'type' => 'personal',
+        'status' => 'active',
+    ]);
+
+    $user->accounts()->attach($workspace->id, [
+        'role' => 'owner',
+    ]);
+
+    return $user;
+});
+
+// Notify user only after successful database transaction.
+event(new Registered($user));
         // Generate Sanctum API token
         $token = $user->createToken('nfc-api')->plainTextToken;
 
@@ -43,7 +63,7 @@ class AuthController extends Controller
         ], 201);
     }
 
-    
+
 public function login(Request $request)
 {
     // Validate login details

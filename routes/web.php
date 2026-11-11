@@ -28,7 +28,7 @@ Route::get('/activate/{token}', NfcActivationController::class)
 
 
 Route::livewire('/dashboard', 'pages::dashboard')
-    ->middleware('auth')
+    ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
 
@@ -57,28 +57,28 @@ Route::post('/logout', function (Request $request) {
     $request->session()->regenerateToken();
 
     return redirect()->route('login');
-})->middleware('auth')->name('logout');
+})->middleware(['auth', 'verified'])->name('logout');
 
 
 Route::livewire('/dashboard/digital-cards', 'pages::digital-cards')
-    ->middleware('auth')
+    ->middleware(['auth', 'verified'])
     ->name('dashboard.digital-cards');
 
 
 Route::livewire('/dashboard/nfc-cards', 'pages::nfc-cards')
-    ->middleware('auth')
+    ->middleware(['auth', 'verified'])
     ->name('dashboard.nfc-cards');
 
 Route::livewire('/dashboard/business', 'pages::business')
-    ->middleware('auth')
+    ->middleware(['auth', 'verified'])
     ->name('dashboard.business');
 
 Route::livewire('/dashboard/business/team-members', 'pages::team-members')
-    ->middleware('auth')
+    ->middleware(['auth', 'verified'])
     ->name('dashboard.business.team-members');
 
 Route::livewire('/dashboard/select-workspace', 'pages::workspace-select')
-    ->middleware('auth')
+    ->middleware(['auth', 'verified'])
     ->name('dashboard.select-workspace');
 
 
@@ -115,12 +115,12 @@ Route::post('/team-invitations/{token}/accept', [
 
 
 Route::livewire('/super-admin', 'pages::super-admin.overview')
-    ->middleware(['auth', 'super.admin'])
+    ->middleware(['auth', 'verified', 'super.admin'])
     ->name('super-admin.dashboard');
 
 
 Route::livewire('/super-admin/nfc-inventory', 'pages::super-admin.nfc-inventory')
-    ->middleware(['auth', 'super.admin'])
+    ->middleware(['auth', 'verified', 'super.admin'])
     ->name('super-admin.nfc-inventory');
 
 /*
@@ -164,6 +164,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // Dedicated Digital Profile Editor
+
 Route::livewire('/dashboard/digital-cards/{card}/edit', 'pages::profile-editor')
-    ->middleware('auth')
+    ->middleware(['auth', 'verified'])
     ->name('dashboard.digital-cards.edit');
