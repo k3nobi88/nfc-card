@@ -40,6 +40,16 @@ Route::livewire('/register', 'pages::register')
     ->middleware('guest')
     ->name('register');
 
+// NFC Connect — Password recovery (Laravel password broker).
+Route::get('/forgot-password', [\App\Http\Controllers\Auth\PasswordResetController::class, 'showRequestForm'])
+    ->middleware('guest')->name('password.request');
+Route::post('/forgot-password', [\App\Http\Controllers\Auth\PasswordResetController::class, 'sendLink'])
+    ->middleware(['guest', 'throttle:5,1'])->name('password.email');
+Route::get('/reset-password/{token}', [\App\Http\Controllers\Auth\PasswordResetController::class, 'showResetForm'])
+    ->middleware('guest')->name('password.reset');
+Route::post('/reset-password', [\App\Http\Controllers\Auth\PasswordResetController::class, 'reset'])
+    ->middleware(['guest', 'throttle:5,1'])->name('password.update');
+
 Route::post('/logout', function (Request $request) {
     Auth::logout();
 
@@ -152,3 +162,8 @@ Route::middleware('auth')->group(function () {
      ->name('verification.send');
 
 });
+
+// Dedicated Digital Profile Editor
+Route::livewire('/dashboard/digital-cards/{card}/edit', 'pages::profile-editor')
+    ->middleware('auth')
+    ->name('dashboard.digital-cards.edit');

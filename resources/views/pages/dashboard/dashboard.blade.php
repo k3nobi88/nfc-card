@@ -242,11 +242,31 @@
                     <div><h2>Quick actions</h2><div class="nh-panel-copy">Everything you need to keep your profile updated</div></div>
                 </div>
                 <a class="nh-link" href="{{ route('dashboard.digital-cards') }}">
-                    <span class="nh-link-left"><span class="nh-link-icon" aria-hidden="true">✦</span><span><strong>Manage digital profile</strong><small>Update your identity, social links and contact details</small></span></span>
+                    <span class="nh-link-left">
+<span class="nh-link-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="20" height="20"
+         fill="none" stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="4"/>
+        <circle cx="9" cy="10" r="2"/>
+        <path d="M6 17c.5-2 2-3 3-3s2.5 1 3 3M14 9h4M14 13h4"/>
+    </svg>
+</span>
+<span><strong>Manage digital profile</strong><small>Update your identity, social links and contact details</small></span></span>
                     <span class="nh-link-chevron" aria-hidden="true">→</span>
                 </a>
                 <a class="nh-link" href="{{ route('dashboard.nfc-cards') }}">
-                    <span class="nh-link-left"><span class="nh-link-icon" aria-hidden="true">⌁</span><span><strong>Claim or manage NFC cards</strong><small>Enter activation code, link profile or change status</small></span></span>
+                    <span class="nh-link-left">
+<span class="nh-link-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="20" height="20"
+         fill="none" stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="3" width="16" height="18" rx="3"/>
+        <path d="M9 9c2 1.5 2 4.5 0 6"/>
+        <path d="M12 7c3 2.5 3 7.5 0 10"/>
+    </svg>
+</span>
+<span><strong>Claim or manage NFC cards</strong><small>Enter activation code, link profile or change status</small></span></span>
                     <span class="nh-link-chevron" aria-hidden="true">→</span>
                 </a>
                 <a class="nh-link" href="{{ route('dashboard.select-workspace') }}">

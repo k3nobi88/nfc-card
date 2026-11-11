@@ -24,6 +24,7 @@ class DigitalCard extends Model
         'phone',
         'website',
         'profile_photo',
+        'location',
         'theme',
         'is_active',
     ];

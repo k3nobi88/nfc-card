@@ -289,7 +289,7 @@
     $isTeamManager = $sidebarBusiness && in_array($sidebarBusiness->pivot->role, ['owner', 'admin'], true);
     $overviewRoute = $sidebarBusiness ? 'dashboard.business' : 'dashboard';
     $pageTitle = match (true) {
-        request()->routeIs('dashboard.digital-cards') => 'Digital Cards',
+        request()->routeIs('dashboard.digital-cards', 'dashboard.digital-cards.edit') => 'Digital Cards',
         request()->routeIs('dashboard.nfc-cards') => 'My NFC Cards',
         request()->routeIs('dashboard.business.team-members') => 'Team Members',
         request()->routeIs('dashboard.select-workspace') => 'Switch Workspace',
@@ -328,8 +328,8 @@
                 </a>
             @endif
             <a href="{{ route('dashboard.digital-cards') }}"
-               class="sidebar-link {{ request()->routeIs('dashboard.digital-cards') ? 'active' : '' }}"
-               @if(request()->routeIs('dashboard.digital-cards')) aria-current="page" @endif
+               class="sidebar-link {{ request()->routeIs('dashboard.digital-cards', 'dashboard.digital-cards.edit') ? 'active' : '' }}"
+               @if(request()->routeIs('dashboard.digital-cards', 'dashboard.digital-cards.edit')) aria-current="page" @endif
                @click="mobileNavOpen = false">
                 <span class="sidebar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="11" r="2"/><path d="M5 17c.5-2 1.5-3 3-3s2.5 1 3 3"/><path d="M14 9h5M14 13h5"/></svg></span>
                 <span class="sidebar-label">Digital Cards</span><span class="sidebar-nav-arrow" aria-hidden="true">›</span>

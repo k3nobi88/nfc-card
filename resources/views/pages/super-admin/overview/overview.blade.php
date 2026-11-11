@@ -177,7 +177,11 @@
     <section class="ov2-head">
         <div>
             <div class="ov2-eyebrow">Your platform at a glance</div>
-            <h1 class="ov2-greeting">Good morning, {{ $firstName }}<span style="color:#f27b57">.</span></h1>
+
+<h1 class="ov2-greeting">
+    Welcome back, {{ $firstName }}<span style="color:#f27b57">.</span>
+</h1>
+
             <p class="ov2-subtitle">Manage cards, monitor activation and keep NFC Connect running smoothly.</p>
         </div>
         <span class="ov2-date"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>{{ now()->format('d M Y') }}</span>
@@ -277,7 +281,25 @@
 <span class="ov2-cardid">Card #{{ $card->id }}</span></div></div></td>
                     <td>{{ $card->user?->name ?? 'Not assigned' }}</td>
                     <td><span class="ov2-badge {{ $card->claimed_at ? 'ov2-badge-green' : 'ov2-badge-gray' }}">{{ $card->claimed_at ? 'Claimed' : 'Unclaimed' }}</span></td>
-                    <td><span class="ov2-badge {{ $card->is_active ? 'ov2-badge-green' : 'ov2-badge-orange' }}">{{ $card->is_active ? 'Active' : 'Inactive' }}</span></td>
+
+<td>
+    @php
+        $needsReview = $card->is_active && is_null($card->claimed_at);
+    @endphp
+
+    <span class="ov2-badge {{
+        $needsReview
+            ? 'ov2-badge-orange'
+            : ($card->is_active ? 'ov2-badge-green' : 'ov2-badge-gray')
+    }}">
+        {{
+            $needsReview
+                ? 'Needs Review'
+                : ($card->is_active ? 'Active' : 'Inactive')
+        }}
+    </span>
+</td>
+
                     <td>{{ $card->created_at?->format('d M Y') ?? '—' }}</td>
                 </tr>
             @empty

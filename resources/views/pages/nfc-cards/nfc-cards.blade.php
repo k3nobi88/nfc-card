@@ -220,6 +220,7 @@
 }
 
 
+    @include('pages.nfc-cards.gallery-polish-styles')
     </style>
 
     @php
@@ -530,7 +531,12 @@
 
                                     <p class="nfc-drawer-note {{ $needsReview ? 'review' : '' }}">{{ $guidance }}</p>
 
-                                    <div class="nfc-drawer-actions" aria-label="Card actions">
+                                </div>
+                                <footer class="nfc-drawer-actions" aria-label="Card actions">
+                                    <div class="nfc-drawer-footer-title">
+                                        <span>Card actions</span>
+                                        <span>Changes take effect immediately</span>
+                                    </div>
                                         @if ($isReady)
                                             <a href="{{ route('nfc.redirect', $card->token) }}" target="_blank" rel="noopener noreferrer" class="nfc-btn">Open linked profile <span aria-hidden="true">&#8599;</span></a>
                                         @endif
@@ -546,8 +552,8 @@
                                         @elseif ($canActivate)
                                             <button type="button" class="nfc-btn" wire:click="toggleNfcStatus({{ $card->id }})" wire:confirm="Activate this NFC card now?" wire:loading.attr="disabled" wire:target="toggleNfcStatus({{ $card->id }})"><span wire:loading.remove wire:target="toggleNfcStatus({{ $card->id }})">Activate NFC</span><span wire:loading wire:target="toggleNfcStatus({{ $card->id }})">Activating...</span></button>
                                         @endif
-                                    </div>
-                                </div>
+
+                                </footer>
         </aside>
     </div>
 </template>

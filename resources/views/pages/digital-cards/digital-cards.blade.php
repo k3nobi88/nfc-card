@@ -261,7 +261,7 @@
                             <div class="dcx-divider"></div>
                             <div class="dcx-tools">
                                 @can('update', $card)
-                                    <button type="button" class="dcx-secondary" wire:click="startEdit({{ $card->id }})" wire:loading.attr="disabled" wire:target="startEdit({{ $card->id }})">Edit profile</button>
+                                    <a class="dcx-secondary" href="{{ route('dashboard.digital-cards.edit', ['card' => $card->id]) }}">Edit profile</a>
                                     <button type="button" class="dcx-secondary" wire:click="toggleCardStatus({{ $card->id }})" wire:confirm="Are you sure you want to change this profile's status?" wire:loading.attr="disabled" wire:target="toggleCardStatus({{ $card->id }})">{{ $card->is_active ? 'Disable profile' : 'Enable profile' }}</button>
                                 @endcan
                                 @can('delete', $card)

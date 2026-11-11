@@ -107,6 +107,7 @@
 
                 <div class="nfc-auth__options">
                     <label class="nfc-auth__remember"><input type="checkbox" wire:model="remember">Remember me</label>
+                    <a class="nfc-auth__link" href="{{ route('password.request') }}" style="font-size:12px">Forgot password?</a>
                 </div>
 
 

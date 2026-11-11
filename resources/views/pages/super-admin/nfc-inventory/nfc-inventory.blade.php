@@ -1121,15 +1121,21 @@
                             </td>
 
                             <td>
-                                @if ($card->is_active)
-                                    <span class="inventory-badge inventory-badge-green">
-                                        Active
-                                    </span>
-                                @else
-                                    <span class="inventory-badge inventory-badge-orange">
-                                        Inactive
-                                    </span>
-                                @endif
+
+@if ($card->is_active && ! $card->claimed_at)
+    <span class="inventory-badge inventory-badge-orange">
+        Needs Review
+    </span>
+@elseif ($card->is_active)
+    <span class="inventory-badge inventory-badge-green">
+        Active
+    </span>
+@else
+    <span class="inventory-badge inventory-badge-gray">
+        Inactive
+    </span>
+@endif
+
                             </td>
 
                             <td>
