@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
+use App\Models\NfcCard;
 
 new class extends Component
 {
@@ -73,6 +74,35 @@ new class extends Component
                 'active_account_id',
                 $account->id
             );
+
+            // Return to NFC activation after login,
+            // but only for a valid unclaimed card.
+            $pendingNfcToken = request()
+                ->session()
+                ->get('pending_nfc_activation_token');
+
+            if (is_string($pendingNfcToken)) {
+                $canActivate = NfcCard::query()
+                    ->where('token', $pendingNfcToken)
+                    ->whereNull('user_id')
+                    ->whereNull('claimed_at')
+                    ->where('is_active', false)
+                    ->whereNotNull('activation_code_hash')
+                    ->exists();
+
+                request()->session()->forget(
+                    'pending_nfc_activation_token'
+                );
+
+                if ($canActivate) {
+                    return $this->redirect(
+                        route('nfc.activate', [
+                            'token' => $pendingNfcToken,
+                        ]),
+                        navigate: false
+                    );
+                }
+            }
 
             if ($account->type === 'business') {
                 return $this->redirect(

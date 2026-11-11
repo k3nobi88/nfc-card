@@ -2,15 +2,19 @@
 
 namespace Tests\Feature;
 
+use App\Models\Account;
+use App\Models\DigitalCard;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\CreatesActivatedNfcCard;
 use Tests\TestCase;
 
 class NfcRedirectTest extends TestCase
 {
     use RefreshDatabase;
+    use CreatesActivatedNfcCard;
 
-    private function createProfile(User $user, string $slug)
+    private function createProfile(User $user, string $slug): DigitalCard
     {
         return $user->digitalCards()->create([
             'slug' => $slug,
@@ -24,10 +28,7 @@ class NfcRedirectTest extends TestCase
         $user = User::factory()->create();
         $profile = $this->createProfile($user, 'work-profile');
 
-        $nfcCard = $user->nfcCards()->create([
-            'digital_card_id' => $profile->id,
-            'is_active' => true,
-        ]);
+        $nfcCard = $this->attachActivatedNfcCard($profile);
 
         $this->get("/n/{$nfcCard->token}")
             ->assertRedirect('/cards/work-profile');
@@ -38,11 +39,8 @@ class NfcRedirectTest extends TestCase
         $user = User::factory()->create();
         $profile = $this->createProfile($user, 'public-profile');
 
-        $nfcCard = $user->nfcCards()->create([
-            'digital_card_id' => $profile->id,
-        ]);
+        $nfcCard = $this->attachActivatedNfcCard($profile);
 
-        // No authentication required
         $this->get("/n/{$nfcCard->token}")
             ->assertRedirect('/cards/public-profile');
     }
@@ -52,10 +50,8 @@ class NfcRedirectTest extends TestCase
         $user = User::factory()->create();
         $profile = $this->createProfile($user, 'inactive-nfc');
 
-        $nfcCard = $user->nfcCards()->create([
-            'digital_card_id' => $profile->id,
-            'is_active' => false,
-        ]);
+        $nfcCard = $this->attachActivatedNfcCard($profile);
+        $nfcCard->update(['is_active' => false]);
 
         $this->get("/n/{$nfcCard->token}")
             ->assertNotFound();
@@ -72,13 +68,9 @@ class NfcRedirectTest extends TestCase
         $user = User::factory()->create();
         $profile = $this->createProfile($user, 'hidden-profile');
 
-        $profile->update([
-            'is_active' => false,
-        ]);
+        $nfcCard = $this->attachActivatedNfcCard($profile);
 
-        $nfcCard = $user->nfcCards()->create([
-            'digital_card_id' => $profile->id,
-        ]);
+        $profile->update(['is_active' => false]);
 
         $this->get("/n/{$nfcCard->token}")
             ->assertNotFound();
@@ -90,6 +82,7 @@ class NfcRedirectTest extends TestCase
 
         $nfcCard = $user->nfcCards()->create([
             'label' => 'Unlinked NFC Card',
+            'is_active' => true,
         ]);
 
         $this->get("/n/{$nfcCard->token}")
@@ -103,22 +96,17 @@ class NfcRedirectTest extends TestCase
         $firstProfile = $this->createProfile($user, 'first-profile');
         $secondProfile = $this->createProfile($user, 'second-profile');
 
-        $nfcCard = $user->nfcCards()->create([
-            'digital_card_id' => $firstProfile->id,
-        ]);
+        $nfcCard = $this->attachActivatedNfcCard($firstProfile);
 
         $originalToken = $nfcCard->token;
 
-        // Initially redirects to the first profile
         $this->get("/n/{$originalToken}")
             ->assertRedirect('/cards/first-profile');
 
-        // Change the linked digital profile
         $nfcCard->update([
             'digital_card_id' => $secondProfile->id,
         ]);
 
-        // Same NFC URL now opens the second profile
         $this->get("/n/{$originalToken}")
             ->assertRedirect('/cards/second-profile');
 
@@ -127,44 +115,53 @@ class NfcRedirectTest extends TestCase
             $nfcCard->fresh()->token
         );
     }
-public function test_suspended_workspace_nfc_card_cannot_redirect(): void
-{
-    $user = User::factory()->create();
 
-    // Create active business workspace
-    $account = \App\Models\Account::create([
-        'name' => 'Test Business',
-        'type' => 'business',
-        'status' => 'active',
-    ]);
+    public function test_suspended_workspace_nfc_card_cannot_redirect(): void
+    {
+        $user = User::factory()->create();
 
-    $account->users()->attach($user->id, [
-        'role' => 'owner',
-    ]);
+        $account = Account::create([
+            'name' => 'Test Business',
+            'type' => 'business',
+            'status' => 'active',
+        ]);
 
-    // Create active business profile
-    $profile = \App\Models\DigitalCard::create([
-        'user_id' => $user->id,
-        'account_id' => $account->id,
-        'slug' => 'suspended-business-nfc',
-        'display_name' => 'Business Profile',
-        'is_active' => true,
-    ]);
+        $account->users()->attach($user->id, [
+            'role' => 'owner',
+        ]);
 
-    // NFC card is already active and linked
-    $nfcCard = $user->nfcCards()->create([
-        'digital_card_id' => $profile->id,
-        'is_active' => true,
-    ]);
+        $profile = DigitalCard::create([
+            'user_id' => $user->id,
+            'account_id' => $account->id,
+            'slug' => 'suspended-business-nfc',
+            'display_name' => 'Business Profile',
+            'is_active' => true,
+        ]);
 
-    // Business workspace gets suspended
-    $account->update([
-        'status' => 'suspended',
-    ]);
+        $nfcCard = $this->attachActivatedNfcCard($profile);
 
-    // Public NFC tap must no longer redirect
-    $this->get("/n/{$nfcCard->token}")
-        ->assertNotFound();
-}
+        $this->get("/n/{$nfcCard->token}")
+            ->assertRedirect('/cards/suspended-business-nfc');
 
+        $account->update(['status' => 'suspended']);
+
+        $this->get("/n/{$nfcCard->token}")
+            ->assertNotFound();
+    }
+
+    public function test_active_but_unclaimed_nfc_card_returns_404(): void
+    {
+        $user = User::factory()->create();
+        $profile = $this->createProfile($user, 'unclaimed-nfc');
+
+        $nfcCard = $user->nfcCards()->create([
+            'digital_card_id' => $profile->id,
+            'is_active' => true,
+        ]);
+
+        $this->assertNull($nfcCard->claimed_at);
+
+        $this->get("/n/{$nfcCard->token}")
+            ->assertNotFound();
+    }
 }

@@ -6,6 +6,8 @@ use App\Http\Controllers\NfcRedirectController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\TeamInvitationController;
+use App\Http\Controllers\NfcActivationController;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
 
 Route::get('/', function () {
     return view('welcome');
@@ -21,6 +23,9 @@ Route::get('/cards/{slug}', [PublicCardController::class, 'show'])
 Route::get('/n/{token}', NfcRedirectController::class)
     ->name('nfc.redirect');
 
+Route::get('/activate/{token}', NfcActivationController::class)
+    ->name('nfc.activate');
+
 
 Route::livewire('/dashboard', 'pages::dashboard')
     ->middleware('auth')
@@ -31,6 +36,9 @@ Route::livewire('/login', 'pages::login')
     ->middleware('guest')
     ->name('login');
 
+Route::livewire('/register', 'pages::register')
+    ->middleware('guest')
+    ->name('register');
 
 Route::post('/logout', function (Request $request) {
     Auth::logout();
@@ -87,3 +95,60 @@ Route::post('/team-invitations/{token}/accept', [
     ->middleware(['auth', 'throttle:5,1'])
     ->where('token', '[a-f0-9]{64}')
     ->name('team-invitations.accept');
+
+
+/*
+|--------------------------------------------------------------------------
+| Super Admin Dashboard
+|--------------------------------------------------------------------------
+*/
+
+
+Route::livewire('/super-admin', 'pages::super-admin.overview')
+    ->middleware(['auth', 'super.admin'])
+    ->name('super-admin.dashboard');
+
+
+Route::livewire('/super-admin/nfc-inventory', 'pages::super-admin.nfc-inventory')
+    ->middleware(['auth', 'super.admin'])
+    ->name('super-admin.nfc-inventory');
+
+/*
+|--------------------------------------------------------------------------
+| Email Verification
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('auth')->group(function () {
+
+    Route::get('/email/verify', function () {
+        return view('auth.verify-email');
+    })->name('verification.notice');
+
+    Route::get('/email/verify/{id}/{hash}',
+        function (EmailVerificationRequest $request) {
+            $request->fulfill();
+
+            return redirect()
+                ->route('dashboard')
+                ->with('success', 'Email verified successfully.');
+        }
+    )->middleware(['signed', 'throttle:6,1'])
+     ->name('verification.verify');
+
+    Route::post('/email/verification-notification',
+        function (Request $request) {
+
+            if (! $request->user()->hasVerifiedEmail()) {
+                $request->user()->sendEmailVerificationNotification();
+            }
+
+            return back()->with(
+                'status',
+                'verification-link-sent'
+            );
+        }
+    )->middleware('throttle:6,1')
+     ->name('verification.send');
+
+});

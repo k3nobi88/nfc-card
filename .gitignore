@@ -21,3 +21,8 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+
+# Local development backups and temporary files
+*.bak
+/_auth_install/
+/nfc-*-code.txt

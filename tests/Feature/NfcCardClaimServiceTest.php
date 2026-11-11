@@ -248,4 +248,105 @@ public function test_user_cannot_claim_card_without_workspace_id(): void
     ]);
 }
 
+public function test_user_can_claim_card_with_matching_nfc_token(): void
+{
+    $user = User::factory()->create();
+
+    $account = Account::create([
+        'name' => 'Token Match Workspace',
+        'type' => 'personal',
+        'status' => 'active',
+    ]);
+
+    $account->users()->attach($user->id, [
+        'role' => 'owner',
+    ]);
+
+    $provisioned = app(NfcCardProvisioningService::class)
+        ->provision('Matching NFC Card');
+
+    $card = app(NfcCardClaimService::class)->claim(
+        $user,
+        $provisioned['activation_code'],
+        $account->id,
+        $provisioned['card']->token
+    );
+
+    $this->assertSame(
+        $provisioned['card']->id,
+        $card->id
+    );
+
+    $this->assertSame($user->id, $card->user_id);
+    $this->assertSame($account->id, $card->account_id);
+    $this->assertNotNull($card->claimed_at);
+    $this->assertNull($card->activation_code_hash);
+    $this->assertFalse($card->is_active);
+}
+
+public function test_user_cannot_claim_card_with_wrong_nfc_token(): void
+{
+    $user = User::factory()->create();
+
+    $account = Account::create([
+        'name' => 'Token Mismatch Workspace',
+        'type' => 'personal',
+        'status' => 'active',
+    ]);
+
+    $account->users()->attach($user->id, [
+        'role' => 'owner',
+    ]);
+
+    $cardA = app(NfcCardProvisioningService::class)
+        ->provision('Card A');
+
+    $cardB = app(NfcCardProvisioningService::class)
+        ->provision('Card B');
+
+    $service = app(NfcCardClaimService::class);
+
+    // Customer tapped Card A but entered Card B's code.
+    try {
+        $service->claim(
+            $user,
+            $cardB['activation_code'],
+            $account->id,
+            $cardA['card']->token
+        );
+
+        $this->fail(
+            'Activation code from another NFC card must be rejected.'
+        );
+    } catch (ValidationException $e) {
+        $this->assertArrayHasKey(
+            'activation_code',
+            $e->errors()
+        );
+    }
+
+    // Neither card should be claimed.
+    foreach ([$cardA, $cardB] as $provisioned) {
+        $this->assertDatabaseHas('nfc_cards', [
+            'id' => $provisioned['card']->id,
+            'user_id' => null,
+            'account_id' => null,
+            'claimed_at' => null,
+        ]);
+    }
+
+    // A failed attempt must not consume Card B's code.
+    $claimedCardB = $service->claim(
+        $user,
+        $cardB['activation_code'],
+        $account->id,
+        $cardB['card']->token
+    );
+
+    $this->assertSame(
+        $cardB['card']->id,
+        $claimedCardB->id
+    );
+}
+
 }

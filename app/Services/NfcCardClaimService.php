@@ -9,11 +9,14 @@ use Illuminate\Validation\ValidationException;
 
 class NfcCardClaimService
 {
-    public function claim(
-        User $user,
-        string $activationCode,
-        ?int $accountId = null
-    ): NfcCard {
+
+public function claim(
+    User $user,
+    string $activationCode,
+    ?int $accountId = null,
+    ?string $expectedNfcToken = null
+): NfcCard {
+
 
         // Require a workspace before claiming an NFC card.
         if ($accountId === null) {
@@ -47,21 +50,37 @@ class NfcCardClaimService
 
         $activationCodeHash = hash('sha256', $activationCode);
 
-        return DB::transaction(function () use (
-            $user,
-            $activationCodeHash,
-            $accountId
-        ) {
+
+return DB::transaction(function () use (
+    $user,
+    $activationCodeHash,
+    $accountId,
+    $expectedNfcToken
+) {
+
             $card = NfcCard::query()
                 ->where('activation_code_hash', $activationCodeHash)
                 ->lockForUpdate()
                 ->first();
 
-            if (! $card || $card->user_id !== null || $card->claimed_at !== null) {
-                throw ValidationException::withMessages([
-                    'activation_code' => 'Invalid or already used activation code.',
-                ]);
-            }
+
+if (
+    ! $card
+    || $card->user_id !== null
+    || $card->claimed_at !== null
+    || (
+        $expectedNfcToken !== null
+        && ! hash_equals(
+            (string) $card->token,
+            $expectedNfcToken
+        )
+    )
+) {
+    throw ValidationException::withMessages([
+        'activation_code' => 'Invalid or already used activation code.',
+    ]);
+}
+
 
             // Assign owner and workspace.
             $card->user_id = $user->id;

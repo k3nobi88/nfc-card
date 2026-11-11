@@ -143,13 +143,12 @@ public function test_removed_employee_loses_business_workspace_access(): void
 
     // Employee still has the old company ID in session,
     // but must no longer see the company's dashboard data.
-    $this->get(route('dashboard.business'))
-        ->assertOk()
-        ->assertDontSee('NFC Connect Test Company')
-->assertSee(
-    "You don't have an active Business Account yet.",
-    false
-);
+
+$this->get(route('dashboard.business'))
+    ->assertOk()
+    ->assertDontSee('NFC Connect Test Company')
+    ->assertSee('No active business workspace selected');
+
 
 
     // Membership must remain removed.
