@@ -10,6 +10,11 @@ use Livewire\WithPagination;
 use App\Services\NfcCardProvisioningService;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
+use App\Mail\NfcActivationInvitationMail;
+use App\Services\NfcActivationInvitationService;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\DB;
 
 new #[Layout('layouts::super-admin')] class extends Component
 {
@@ -21,6 +26,7 @@ new #[Layout('layouts::super-admin')] class extends Component
 public string $status = 'all';
 
     public string $newCardLabel = '';
+    public string $invitationEmail = '';
 
 #[Locked]
 public ?string $lastActivationCode = null;
@@ -191,6 +197,84 @@ public function closeCard(): void
 {
     $this->selectedCardId = null;
 }
+
+
+public function sendActivationInvitation(
+    NfcActivationInvitationService $service
+): void {
+    abort_unless(
+        auth()->user()?->is_super_admin === true,
+        403
+    );
+
+    $this->validate([
+        'invitationEmail' => ['required', 'email', 'max:255'],
+    ]);
+
+    $card = NfcCard::findOrFail($this->selectedCardId);
+
+    try {
+        DB::transaction(function () use ($service, $card) {
+            // Generate or replace the activation invitation.
+            $result = $service->create(
+                $card,
+                $this->invitationEmail
+            );
+
+            $invitation = $result['invitation'];
+
+            $activationUrl = route(
+                'nfc.invitation.show',
+                ['token' => $result['token']]
+            );
+
+            // A sending exception will roll back
+            // the invitation database changes.
+            Mail::to($invitation->recipient_email)->send(
+                new NfcActivationInvitationMail(
+                    $activationUrl,
+                    $card->label ?: 'NFC Card #'.$card->id
+                )
+            );
+
+            $invitation->update([
+                'sent_at' => now(),
+            ]);
+        });
+
+    } catch (ValidationException $e) {
+        $message = collect($e->errors())
+            ->flatten()
+            ->first() ?? 'Unable to create invitation.';
+
+        $this->addError('invitationEmail', $message);
+
+        return;
+
+    } catch (\Throwable $e) {
+        report($e);
+
+        $this->addError(
+            'invitationEmail',
+            'Unable to send activation email. The previous invitation was preserved.'
+        );
+
+        return;
+    }
+
+    $this->reset('invitationEmail');
+
+    $message = config('mail.default') === 'log'
+        ? 'Activation email saved to Laravel log (local testing).'
+        : 'Activation email submitted successfully.';
+
+    $this->dispatch(
+        'toast',
+        type: 'success',
+        message: $message
+    );
+}
+
 
 public function clearFilters(): void
 {

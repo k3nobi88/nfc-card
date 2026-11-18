@@ -1329,6 +1329,71 @@
                     </div>
                 </section>
 
+@if (
+    !$selectedCard->claimed_at &&
+    $selectedCard->user_id === null &&
+    !$selectedCard->is_active &&
+    $selectedCard->activation_code_hash !== null
+)
+    <section class="nfc-detail-section">
+        <h3>Send Activation Email</h3>
+
+        <p style="font-size:13px;color:#64748b;line-height:1.6;">
+            Send a secure activation link to the customer.
+            The link expires after 14 days.
+        </p>
+
+        <form wire:submit="sendActivationInvitation">
+
+            <label
+                for="nfc-invitation-email"
+                style="display:block;margin:16px 0 8px;font-size:13px;font-weight:600;"
+            >
+                Customer Email
+            </label>
+
+            <input
+                id="nfc-invitation-email"
+                type="email"
+                wire:model="invitationEmail"
+                class="inventory-input"
+                placeholder="customer@example.com"
+                autocomplete="off"
+                required
+                style="width:100%;margin-bottom:12px;"
+            >
+
+            @error('invitationEmail')
+                <p style="color:#dc2626;font-size:12px;">
+                    {{ $message }}
+                </p>
+            @enderror
+
+            <button
+                type="submit"
+                class="inventory-provision-button"
+                wire:loading.attr="disabled"
+                wire:target="sendActivationInvitation"
+                style="width:100%;"
+            >
+                <span
+                    wire:loading.remove
+                    wire:target="sendActivationInvitation"
+                >
+                    Send Activation Email
+                </span>
+
+                <span
+                    wire:loading
+                    wire:target="sendActivationInvitation"
+                >
+                    Sending...
+                </span>
+            </button>
+        </form>
+    </section>
+@endif
+
                 <section class="nfc-detail-section">
                     <h3>Activation Progress</h3>
 

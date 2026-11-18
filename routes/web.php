@@ -168,3 +168,25 @@ Route::middleware('auth')->group(function () {
 Route::livewire('/dashboard/digital-cards/{card}/edit', 'pages::profile-editor')
     ->middleware(['auth', 'verified'])
     ->name('dashboard.digital-cards.edit');
+
+/*
+|--------------------------------------------------------------------------
+| NFC Email Activation Invitation
+|--------------------------------------------------------------------------
+*/
+
+Route::get(
+    '/nfc/claim/{token}',
+    \App\Http\Controllers\NfcInvitationController::class
+)
+    ->middleware(['auth', 'verified', 'throttle:10,1'])
+    ->where('token', '[A-Za-z0-9]{64}')
+    ->name('nfc.invitation.show');
+
+Route::post(
+    '/nfc/claim/{token}',
+    [\App\Http\Controllers\NfcInvitationController::class, 'claim']
+)
+    ->middleware(['auth', 'verified', 'throttle:5,1'])
+    ->where('token', '[A-Za-z0-9]{64}')
+    ->name('nfc.invitation.claim');
