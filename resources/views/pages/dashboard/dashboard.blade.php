@@ -111,12 +111,18 @@
         $featured = $this->featuredProfile;
         $publicProfile = $this->publicProfile;
         $firstName = strtok(trim(auth()->user()->name ?? ''), ' ') ?: 'there';
-        $steps = [
-            ['text' => 'Create a digital profile', 'complete' => $stats['profiles'] > 0],
-            ['text' => 'Claim an NFC card', 'complete' => $stats['claimed'] > 0],
-            ['text' => 'Link card to a profile', 'complete' => $stats['linked'] > 0],
-            ['text' => 'Activate the NFC card', 'complete' => $stats['activated'] > 0],
-        ];
+
+$steps = [
+    [
+        'text' => 'Create a digital profile',
+        'complete' => $stats['profiles'] > 0,
+    ],
+    [
+        'text' => 'Activate and share your digital profile',
+        'complete' => $publicProfile !== null,
+    ],
+];
+
         $doneSteps = collect($steps)->where('complete', true)->count();
         $completion = (int) round($doneSteps / count($steps) * 100);
     @endphp
@@ -159,9 +165,13 @@
                 <h2>{{ $featured?->display_name ?: 'One tap. Every connection.' }}</h2>
                 <div class="nh-hero-desc">
                     @if ($featured)
-                        {{ $publicProfile ? 'Your profile is publicly accessible through your active NFC connection.' : 'Your profile has been created. Claim and activate an NFC card to make it publicly accessible.' }}
+
+{{ $publicProfile
+    ? 'Your profile is live! Share it using your QR code or profile link.'
+    : 'Your profile is not live yet. Enable it to start sharing.' }}
+
                     @else
-                        Create your first digital profile, then connect it to an NFC card to start sharing.
+                        Create your first digital profile and start sharing using a QR code or link. A physical NFC card is optional.
                     @endif
                 </div>
 
@@ -179,18 +189,36 @@
 
                 <div class="nh-hero-bottom">
                     <a class="nh-action nh-hero-button" href="{{ route('dashboard.digital-cards') }}">{{ $featured ? 'Manage my profile' : 'Create my profile' }} <span aria-hidden="true">↗</span></a>
-                    @if ($publicProfile)
-                        <a class="nh-ghost-link" href="{{ route('cards.show', $publicProfile->slug) }}" target="_blank" rel="noopener noreferrer">View live profile ↗</a>
-                    @else
-                        <a class="nh-ghost-link" href="{{ route('dashboard.nfc-cards') }}">Connect NFC card →</a>
-                    @endif
+
+
+@if ($publicProfile)
+    <a class="nh-ghost-link"
+       href="{{ route('cards.show', $publicProfile->slug) }}"
+       target="_blank"
+       rel="noopener noreferrer">
+        View live profile ↗
+    </a>
+
+    <a class="nh-ghost-link"
+       href="{{ route('cards.qrcode', ['slug' => $publicProfile->slug]) }}"
+       target="_blank"
+       rel="noopener noreferrer">
+        View QR Code ↗
+    </a>
+@else
+    <a class="nh-ghost-link"
+       href="{{ route('dashboard.digital-cards') }}">
+        Set up digital profile →
+    </a>
+@endif
+
                 </div>
             </section>
 
             <section class="nh-card nh-progress nh-reveal" style="--nh-delay:160ms" aria-label="NFC setup progress">
-                <span class="nh-section-kicker">Activation journey</span>
-                <h2>Let's get you connected</h2>
-                <p class="nh-progress-sub">Follow these steps to turn your profile into a working NFC connection.</p>
+                <span class="nh-section-kicker">Digital profile setup</span>
+                <h2>Get ready to share</h2>
+                <p class="nh-progress-sub">Complete these steps to make your digital profile ready to share. NFC cards are optional.</p>
                 <div class="nh-progress-score"><strong>{{ $completion }}%</strong><span>{{ $doneSteps }} of {{ count($steps) }} steps completed</span></div>
                 <div class="nh-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $completion }}" aria-label="Setup completion">
                     <div class="nh-progress-fill" style="--progress: {{ $completion }}%;"></div>
@@ -291,11 +319,11 @@
                             <span class="nh-card-tag {{ $validActive ? 'ready' : ($legacyWarning ? 'warn' : '') }}">{{ $legacyWarning ? 'Review status' : ($validActive ? 'Activated' : 'Needs setup') }}</span>
                         </div>
                     @empty
-                        <div class="nh-empty">No NFC cards in this workspace yet.<br>Claim your first card using its activation code.</div>
+                        <div class="nh-empty">No physical NFC cards yet.<br>NFC cards are optional — you can still share your digital profile using a QR code.</div>
                     @endforelse
                 </div>
                 @if (! $publicProfile && $stats['profiles'] > 0)
-                    <div style="margin-top:16px;color:#758b80;font-size:11px;line-height:1.7">Note: A digital profile is only public after it has a valid activated NFC connection.</div>
+                    <div style="margin-top:16px;color:#758b80;font-size:11px;line-height:1.7">Your profile is not publicly available. Please check that it is enabled in Digital Profiles.</div>
                 @endif
             </section>
         </div>

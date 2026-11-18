@@ -339,21 +339,35 @@ public function test_suspended_workspace_vcard_returns_404(): void
         ->assertNotFound();
 }
 
-public function test_profile_without_nfc_card_returns_404(): void
+
+public function test_profile_without_nfc_card_can_be_shared(): void
 {
     $user = User::factory()->create();
 
-    $user->digitalCards()->create([
+    $profile = $user->digitalCards()->create([
         'slug' => 'digital-only-profile',
         'display_name' => 'Digital Only User',
         'is_active' => true,
     ]);
 
+    // Public profile works without NFC card
     $this->get('/cards/digital-only-profile')
-        ->assertNotFound();
+        ->assertOk()
+        ->assertSeeText('Digital Only User');
+
+    // QR code works without NFC card
+    $this->get('/api/cards/digital-only-profile/qrcode')
+        ->assertOk()
+        ->assertHeader('Content-Type', 'image/svg+xml');
+
+    // Save Contact works without NFC card
+    $this->get('/api/cards/digital-only-profile/vcard')
+        ->assertOk();
 }
 
-public function test_public_access_follows_nfc_activation_status(): void
+
+
+public function test_deactivating_nfc_does_not_disable_public_profile(): void
 {
     $user = User::factory()->create();
 
@@ -371,24 +385,32 @@ public function test_public_access_follows_nfc_activation_status(): void
         '/api/cards/nfc-activation-test/vcard',
     ];
 
-    // Active NFC: public access is allowed.
+    // Profile and NFC both work initially.
     foreach ($urls as $url) {
         $this->get($url)->assertOk();
     }
 
-    // Deactivate NFC: all public endpoints must be locked.
+    $this->get("/n/{$nfcCard->token}")
+        ->assertRedirect('/cards/nfc-activation-test');
+
+    // Deactivate physical NFC card.
     $nfcCard->update(['is_active' => false]);
 
-    foreach ($urls as $url) {
-        $this->get($url)->assertNotFound();
-    }
-
-    // Reactivate NFC: public access is restored.
-    $nfcCard->update(['is_active' => true]);
-
+    // Digital profile, QR and vCard remain accessible.
     foreach ($urls as $url) {
         $this->get($url)->assertOk();
     }
+
+    // Physical NFC link must stop working.
+    $this->get("/n/{$nfcCard->token}")
+        ->assertNotFound();
+
+    // Reactivate physical NFC card.
+    $nfcCard->update(['is_active' => true]);
+
+    $this->get("/n/{$nfcCard->token}")
+        ->assertRedirect('/cards/nfc-activation-test');
 }
+
 
 }

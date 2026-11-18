@@ -203,7 +203,7 @@
             <div class="dcx-empty">
                 <div class="dcx-empty-icon" aria-hidden="true">&#9671;</div>
                 <h2>No digital profiles yet</h2>
-                <p>Create your first profile and customise its name, profession and digital links. Then connect an NFC card to make it shareable.</p>
+                <p>Create your first profile and customise its name, profession and digital links. You can share your profile using a QR code or link. A physical NFC card is optional.</p>
                 @if ($canCreate)
                     <button type="button" class="dcx-primary" wire:click="$set('showCreateForm', true)">Create your first profile <span aria-hidden="true">&rarr;</span></button>
                 @endif
@@ -232,7 +232,7 @@
                                 @elseif (! $card->is_active)
                                     <span class="dcx-status paused"><span class="dcx-dot"></span>Profile disabled</span>
                                 @else
-                                    <span class="dcx-status"><span class="dcx-dot"></span>Needs NFC activation</span>
+                                    <span class="dcx-status"><span class="dcx-dot"></span>Profile unavailable</span>
                                 @endif
                             </div>
                             <div class="dcx-counts">
@@ -243,11 +243,11 @@
                             <div class="dcx-help">
                                 <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
                                 @if ($isLive)
-                                    <span>Your profile is available to visitors through its activated NFC connection.</span>
+                                    <span>Your profile is live! Share it using your QR code or profile link.</span>
                                 @elseif (! $card->is_active)
-                                    <span>This profile is disabled. Enable it and make sure an eligible NFC card is active before sharing.</span>
+                                    <span>This profile is disabled. Enable it to make it shareable again.</span>
                                 @else
-                                    <span>Your profile is enabled but not publicly accessible yet. Link and activate an eligible NFC card first.</span>
+                                    <span>This profile is not publicly accessible. Please check its status.</span>
                                 @endif
                             </div>
                             <div class="dcx-actions">
@@ -295,6 +295,6 @@
                 <button type="button" class="dcx-secondary" x-on:click="filter='all'">Show all profiles</button>
             </div>
         @endif
-        <p class="dcx-footnote">Profile status and public availability are separate. Public access requires a valid activated NFC connection. Workspace permissions still apply.</p>
+        <p class="dcx-footnote">Profile status and public availability are separate. A physical NFC card is optional. Active profiles can be shared using a QR code or link. Workspace permissions still apply.</p>
     @endif
 </div>
