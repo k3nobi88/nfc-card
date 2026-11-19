@@ -97,5 +97,16 @@ public function test_unverified_super_admin_cannot_access_admin_pages(): void
     }
 }
 
+public function test_unverified_user_can_logout(): void
+{
+    $user = User::factory()->unverified()->create();
+
+    $this->actingAs($user)
+        ->post(route('logout'))
+        ->assertRedirect(route('login'));
+
+    $this->assertGuest();
+}
+
 
 }

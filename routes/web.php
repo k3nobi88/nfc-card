@@ -57,7 +57,7 @@ Route::post('/logout', function (Request $request) {
     $request->session()->regenerateToken();
 
     return redirect()->route('login');
-})->middleware(['auth', 'verified'])->name('logout');
+})->middleware('auth')->name('logout');
 
 
 Route::livewire('/dashboard/digital-cards', 'pages::digital-cards')
@@ -139,9 +139,11 @@ Route::middleware('auth')->group(function () {
         function (EmailVerificationRequest $request) {
             $request->fulfill();
 
-            return redirect()
-                ->route('dashboard')
-                ->with('success', 'Email verified successfully.');
+
+return redirect()
+    ->intended(route('dashboard'))
+    ->with('success', 'Email verified successfully.');
+
         }
     )->middleware(['signed', 'throttle:6,1'])
      ->name('verification.verify');
@@ -179,7 +181,7 @@ Route::get(
     '/nfc/claim/{token}',
     \App\Http\Controllers\NfcInvitationController::class
 )
-    ->middleware(['auth', 'verified', 'throttle:10,1'])
+    ->middleware(['auth', 'throttle:10,1'])
     ->where('token', '[A-Za-z0-9]{64}')
     ->name('nfc.invitation.show');
 

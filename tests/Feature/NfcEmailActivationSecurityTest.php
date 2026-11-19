@@ -9,6 +9,8 @@ use App\Services\NfcCardProvisioningService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
+use Illuminate\Support\Facades\URL;
+use Livewire\Livewire;
 
 class NfcEmailActivationSecurityTest extends TestCase
 {
@@ -205,6 +207,127 @@ public function test_unverified_customer_cannot_claim_nfc_card(): void
     ]))->assertRedirect(route('verification.notice'));
 
     $this->assertNull($data['card']->fresh()->user_id);
+}
+
+public function test_customer_returns_to_nfc_invitation_after_email_verification(): void
+{
+    // Create an unverified customer.
+    $customer = User::factory()->unverified()->create();
+
+    $workspace = $this->createWorkspace($customer);
+    $data = $this->createInvitation($customer);
+
+    $claimUrl = route('nfc.invitation.show', [
+        'token' => $data['token'],
+    ]);
+
+    $this->actingAs($customer)
+        ->withSession([
+            'active_account_id' => $workspace->id,
+        ]);
+
+    // Step 1: Customer opens NFC invitation.
+    $this->get($claimUrl)
+        ->assertRedirect(route('verification.notice'))
+        ->assertSessionHas('url.intended', $claimUrl);
+
+    // Step 2: Generate a real signed verification URL.
+    $verificationUrl = URL::temporarySignedRoute(
+        'verification.verify',
+        now()->addMinutes(60),
+        [
+            'id' => $customer->id,
+            'hash' => sha1(
+                $customer->getEmailForVerification()
+            ),
+        ]
+    );
+
+    // Step 3: Customer verifies their email.
+    $this->get($verificationUrl)
+        ->assertRedirect($claimUrl);
+
+    $this->assertTrue(
+        $customer->fresh()->hasVerifiedEmail()
+    );
+
+    // Step 4: Customer can open the original NFC invitation.
+    $this->get($claimUrl)->assertOk();
+
+    // Card is not claimed until customer confirms.
+    $this->assertNull(
+        $data['card']->fresh()->user_id
+    );
+}
+
+public function test_unverified_customer_with_multiple_workspaces_can_resume_invitation(): void
+{
+    $customer = User::factory()->unverified()->create();
+
+    $personal = $this->createWorkspace($customer);
+
+    $business = Account::create([
+        'name' => 'Business Workspace',
+        'type' => 'business',
+        'status' => 'active',
+    ]);
+
+    $business->users()->attach($customer->id, [
+        'role' => 'owner',
+    ]);
+
+    $data = $this->createInvitation($customer);
+
+    $claimUrl = route('nfc.invitation.show', [
+        'token' => $data['token'],
+    ]);
+
+    $this->actingAs($customer);
+
+    // Step 1: Unverified customer opens invitation.
+    $this->get($claimUrl)
+        ->assertRedirect(route('verification.notice'));
+
+    // Step 2: Customer verifies email.
+    $verificationUrl = URL::temporarySignedRoute(
+        'verification.verify',
+        now()->addMinutes(60),
+        [
+            'id' => $customer->id,
+            'hash' => sha1(
+                $customer->getEmailForVerification()
+            ),
+        ]
+    );
+
+    $this->get($verificationUrl)
+        ->assertRedirect($claimUrl);
+
+    // Step 3: Invitation asks customer to select workspace.
+    $this->get($claimUrl)
+        ->assertOk()
+        ->assertSee('Select Workspace');
+
+    $this->assertSame(
+        $claimUrl,
+        session('url.intended')
+    );
+
+    // Step 4: Customer selects Business Workspace.
+    Livewire::test('pages::workspace-select')
+        ->call('selectWorkspace', $business->id)
+        ->assertRedirect($claimUrl);
+
+    // Step 5: Return to NFC claim confirmation.
+    $this->get($claimUrl)
+    ->assertOk()
+    ->assertSee('Business Workspace')
+    ->assertSee('Claim NFC Card');
+
+    // Viewing the page must not automatically claim the card.
+    $this->assertNull(
+        $data['card']->fresh()->user_id
+    );
 }
 
 }

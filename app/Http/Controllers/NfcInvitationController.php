@@ -10,7 +10,7 @@ use Illuminate\Http\Response;
 
 class NfcInvitationController extends Controller
 {
-    public function __invoke(Request $request, string $token): Response
+    public function __invoke(Request $request, string $token): Response|RedirectResponse
     {
         $invitation = NfcActivationInvitation::query()
             ->with('nfcCard')
@@ -39,6 +39,15 @@ class NfcInvitationController extends Controller
             'This activation link belongs to another email address.'
         );
 
+if (! $request->user()->hasVerifiedEmail()) {
+    $request->session()->put(
+        'url.intended',
+        $request->fullUrl()
+    );
+
+    return redirect()->route('verification.notice');
+}
+
         $accountId = $request->session()->get('active_account_id');
 
         $activeAccount = $accountId
@@ -48,6 +57,15 @@ class NfcInvitationController extends Controller
                 ->where('status', 'active')
                 ->first()
             : null;
+
+if ($activeAccount === null) {
+    $request->session()->put(
+        'url.intended',
+        route('nfc.invitation.show', [
+            'token' => $token,
+        ])
+    );
+}
 
         return response()
             ->view('nfc.invitation', [

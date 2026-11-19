@@ -53,7 +53,7 @@ new class extends Component
         RateLimiter::clear($key);
 
         // Protect against session fixation
-        request()->session()->regenerate();
+        session()->regenerate();
 
 
 
@@ -64,22 +64,20 @@ new class extends Component
             ->get();
 
         // Clear previous workspace selection
-        request()->session()->forget('active_account_id');
+        session()->forget('active_account_id');
 
         // If user has exactly one account, enter it automatically
         if ($accounts->count() === 1) {
             $account = $accounts->first();
 
-            request()->session()->put(
+            session()->put(
                 'active_account_id',
                 $account->id
             );
 
             // Return to NFC activation after login,
             // but only for a valid unclaimed card.
-            $pendingNfcToken = request()
-                ->session()
-                ->get('pending_nfc_activation_token');
+            $pendingNfcToken = session()->get('pending_nfc_activation_token');
 
             if (is_string($pendingNfcToken)) {
                 $canActivate = NfcCard::query()
@@ -90,7 +88,7 @@ new class extends Component
                     ->whereNotNull('activation_code_hash')
                     ->exists();
 
-                request()->session()->forget(
+                session()->forget(
                     'pending_nfc_activation_token'
                 );
 
@@ -104,17 +102,19 @@ new class extends Component
                 }
             }
 
-            if ($account->type === 'business') {
-                return $this->redirect(
-                    route('dashboard.business'),
-                    navigate: true
-                );
-            }
 
-            return $this->redirect(
-                route('dashboard'),
-                navigate: true
-            );
+if ($account->type === 'business') {
+    return $this->redirectIntended(
+        default: route('dashboard.business'),
+        navigate: false
+    );
+}
+
+return $this->redirectIntended(
+    default: route('dashboard'),
+    navigate: false
+);
+
         }
 
         // Multiple accounts: let user choose.

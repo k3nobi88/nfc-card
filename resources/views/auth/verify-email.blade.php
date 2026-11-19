@@ -104,6 +104,22 @@
                 </a>
             </p>
 
+<form
+    method="POST"
+    action="{{ route('logout') }}"
+    style="margin-top:20px;text-align:center;"
+>
+    @csrf
+
+    <button
+        type="submit"
+        class="nfc-auth__link"
+        style="border:0;background:none;cursor:pointer;font:inherit;"
+    >
+        Sign out / Use another account
+    </button>
+</form>
+
             <p class="nfc-auth__legal">
                 NFC Connect · Secure Digital Identity
             </p>
