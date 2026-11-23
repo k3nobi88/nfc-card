@@ -500,12 +500,6 @@ body {
             @endif
         </section>
         <div class="sidebar-footer">
-            @if (auth()->user()->is_super_admin === true)
-                <a href="{{ route('super-admin.dashboard') }}" class="sidebar-link">
-                    <span class="sidebar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4Z"/><path d="M9 12l2 2 4-4"/></svg></span>
-                    <span class="sidebar-label">Super Admin</span>
-                </a>
-            @endif
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="sidebar-link sidebar-logout">
@@ -531,9 +525,6 @@ body {
             <div class="topbar-actions">
                 @if ($activeAccount)
                     <span class="topbar-workspace-pill"><span class="topbar-workspace-dot"></span>{{ $activeAccount->type === 'business' ? 'Business workspace' : 'Personal workspace' }}</span>
-                @endif
-                @if (auth()->user()->is_super_admin === true)
-                    <a href="{{ route('super-admin.dashboard') }}" class="topbar-admin-link">Admin console</a>
                 @endif
                 <details class="profile-menu" @click.outside="$el.open = false" @keydown.escape.window="$el.open = false">
                     <summary class="profile-trigger">

@@ -9,6 +9,12 @@ class NfcActivationController extends Controller
 {
     public function __invoke(string $token): View
     {
+        // Super Admin cannot activate NFC cards as a customer.
+        abort_if(
+        auth()->user()?->is_super_admin === true,
+        403,
+        'Customer activation only.'
+        );
         // Only newly provisioned, unclaimed cards
         // can access the activation landing page.
         NfcCard::query()

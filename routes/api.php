@@ -48,7 +48,7 @@ Route::middleware('auth:sanctum')->group(function () {
     |--------------------------------------------------------------------------
     */
 
-    Route::middleware('verified')->group(function () {
+    Route::middleware(['verified', 'customer'])->group(function () {
 
         // Digital Business Card CRUD
         Route::apiResource(

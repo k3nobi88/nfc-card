@@ -10,8 +10,9 @@ class EnsureUserIsCustomer
 {
     public function handle(Request $request, Closure $next): Response
     {
-        abort_unless(
-            $request->user()?->is_super_admin === false,
+        // Only block users explicitly assigned as Super Admin.
+        abort_if(
+            $request->user()?->is_super_admin === true,
             403,
             'Customer access only.'
         );
