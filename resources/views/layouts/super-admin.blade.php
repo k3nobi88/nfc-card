@@ -70,6 +70,166 @@
 
         @media (max-width: 1100px) { .nc2-frame { margin: 0; border-radius: 0; min-height: 100vh; } .nc2-sidebar { flex-basis: 197px; } .nc2-content { padding: 22px; } }
         @media (max-width: 760px) { .nc2-frame { display: block; } .nc2-sidebar { padding: 14px 15px; border-right: none; border-bottom: 1px solid var(--nc-border); } .nc2-brand { padding: 3px 7px 10px; } .nc2-nav-label, .nc2-fill, .nc2-sidenote, .nc2-sidebar-bottom { display: none; } .nc2-links { display: flex; flex-wrap: wrap; } .nc2-link { min-height: 38px; padding: 8px 12px; } .nc2-link.is-disabled { display: none; } .nc2-topbar { padding: 14px 17px; } .nc2-dev { display: none; } .nc2-content { padding: 19px 15px; } }
+
+/* ==========================================
+   NFC CONNECT — OBSIDIAN LIME SUPER ADMIN
+   Step 10.9A: Global Layout & Sidebar
+   ========================================== */
+
+/* Application shell */
+body {
+    background: #E8EDF3;
+    color: #171B25;
+}
+
+.nc2-frame {
+    background: #F4F6FA;
+    box-shadow: 0 22px 65px rgba(23,27,37,.07);
+}
+
+.nc2-main {
+    background: #F4F6FA;
+}
+
+/* Dark sidebar */
+.nc2-sidebar {
+    background: #171B25;
+    border-right-color: #303747;
+}
+
+.nc2-brand {
+    color: #FFFFFF;
+}
+
+.nc2-mark {
+    background: #D8FA53;
+    color: #171B25;
+    box-shadow: none;
+}
+
+.nc2-brandname {
+    color: #FFFFFF;
+}
+
+.nc2-brandsub,
+.nc2-nav-label {
+    color: #AEB8C9;
+}
+
+/* Navigation */
+.nc2-link {
+    color: #B6BECD;
+}
+
+.nc2-link:hover {
+    background: #303747;
+    color: #FFFFFF;
+}
+
+.nc2-link.is-active,
+.nc2-link.is-active:hover {
+    background: #D8FA53;
+    color: #171B25;
+    box-shadow: none;
+}
+
+.nc2-link.is-disabled {
+    color: #7D8798;
+    opacity: .75;
+}
+
+/* Development preview */
+.nc2-sidenote {
+    background: #252A38;
+    border-color: #303747;
+}
+
+.nc2-sidenote-title {
+    color: #F5F7FA;
+}
+
+.nc2-sidenote-title::before {
+    background: #5078F7;
+}
+
+.nc2-sidenote p {
+    color: #B6BECD;
+}
+
+/* Sidebar footer */
+.nc2-sidebar-bottom {
+    border-top-color: #303747;
+}
+
+.nc2-logout:hover {
+    background: #303747;
+    color: #FFFFFF;
+}
+
+/* Topbar */
+.nc2-topbar {
+    background: #FFFFFF;
+    border-bottom-color: #E2E7EF;
+}
+
+.nc2-top-icon {
+    background: #F0F6DB;
+    color: #171B25;
+}
+
+.nc2-breadcrumb {
+    color: #647084;
+}
+
+.nc2-top-title {
+    color: #171B25;
+}
+
+/* Development badge */
+.nc2-dev {
+    background: #F4F6FA;
+    border-color: #E2E7EF;
+    color: #536074;
+}
+
+.nc2-dev::before {
+    background: #5078F7;
+}
+
+/* Administrator profile */
+.nc2-profile {
+    border-color: #E2E7EF;
+    background: #FFFFFF;
+}
+
+.nc2-avatar {
+    background: #171B25;
+    color: #D8FA53;
+}
+
+.nc2-profile-name {
+    color: #171B25;
+}
+
+.nc2-profile-role {
+    color: #647084;
+}
+
+/* Keyboard focus */
+.nc2-frame a:focus-visible,
+.nc2-frame button:focus-visible {
+    outline: 3px solid #5078F7;
+    outline-offset: 3px;
+}
+
+/* Mobile sidebar */
+@media (max-width: 760px) {
+    .nc2-sidebar {
+        background: #171B25;
+        border-bottom: 1px solid #303747;
+    }
+}
+
     </style>
 </head>
 <body>

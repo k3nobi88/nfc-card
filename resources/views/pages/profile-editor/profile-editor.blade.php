@@ -3,6 +3,231 @@
     @include('pages.profile-editor.photo-crop-styles')
     @include('pages.profile-editor.desktop-preview-styles')
     @include('pages.profile-editor.ux-polish-styles')
+
+<style>
+/* NFC Connect — Obsidian Lime Profile Editor */
+
+.npe {
+    --ink: #171B25;
+    --muted: #647084;
+    --forest: #171B25;
+    --coral: #D8FA53;
+    --line: #E2E7EF;
+
+    color: #171B25;
+    background: #F4F6FA;
+}
+
+/* Header */
+.npe .npe-top {
+    background: #FFFFFF;
+    border-color: #E2E7EF;
+}
+
+.npe .npe-breadcrumb {
+    color: #647084;
+}
+
+.npe .npe-breadcrumb a {
+    color: #2957D4;
+}
+
+.npe .npe-breadcrumb strong {
+    color: #171B25;
+}
+
+.npe .npe-intro h1 {
+    color: #171B25;
+}
+
+.npe .npe-intro h1 span {
+    color: #D8FA53;
+}
+
+.npe .npe-intro p {
+    color: #647084;
+}
+
+/* Sidebar & Content */
+.npe .npe-tabs,
+.npe .npe-edit-pane {
+    background: #FFFFFF;
+    border-color: #E2E7EF;
+    box-shadow: 0 8px 28px rgba(23,27,37,.035);
+}
+
+.npe .npe-nav-item {
+    color: #303747;
+}
+
+.npe .npe-nav-item:hover {
+    background: #F4F6FA;
+}
+
+.npe .npe-nav-item.selected {
+    background: #F0F6DB;
+    color: #171B25;
+    box-shadow: inset 0 0 0 1px #D8FA53;
+}
+
+.npe .npe-nav-icon {
+    background: #E8EEFF;
+    color: #2957D4;
+}
+
+.npe .npe-nav-item.selected .npe-nav-icon {
+    background: #D8FA53;
+    color: #171B25;
+}
+
+.npe .npe-nav-item small {
+    color: #647084;
+}
+
+.npe .npe-section-header h2 {
+    color: #171B25;
+}
+
+.npe .npe-section-header p {
+    color: #647084;
+}
+
+/* Buttons */
+.npe .npe-dark {
+    background: #D8FA53;
+    color: #171B25;
+    border-color: #D8FA53;
+    box-shadow: none;
+}
+
+.npe .npe-dark:hover {
+    background: #C6ED35;
+    border-color: #C6ED35;
+}
+
+.npe .npe-light {
+    background: #FFFFFF;
+    color: #171B25;
+    border-color: #E2E7EF;
+}
+
+.npe .npe-light:hover {
+    background: #F4F6FA;
+}
+
+/* Mobile / Desktop Toggle */
+.npe .npe-device {
+    border-color: #E2E7EF;
+}
+
+.npe .npe-device button.selected {
+    background: #D8FA53;
+    color: #171B25;
+    box-shadow: none;
+}
+
+/* Forms */
+.npe .npe-field input:not([type=radio]),
+.npe .npe-field textarea,
+.npe .npe-field select {
+    color: #171B25;
+    border-color: #E2E7EF;
+    background: #FFFFFF;
+}
+
+.npe .npe-field input:focus,
+.npe .npe-field textarea:focus,
+.npe .npe-field select:focus {
+    border-color: #5078F7;
+    box-shadow: 0 0 0 3px rgba(80,120,247,.12);
+}
+
+/* Preview Container */
+.npe .npe-preview-area {
+    background: #EEF1F8;
+    border-color: #E2E7EF;
+}
+
+.npe .npe-preview-label {
+    color: #171B25;
+}
+
+.npe .npe-preview-note {
+    color: #647084;
+}
+
+/* Accessible Focus */
+.npe .npe-button:focus-visible,
+.npe .npe-nav-item:focus-visible,
+.npe .npe-device button:focus-visible {
+    outline: 3px solid #5078F7;
+    outline-offset: 3px;
+}
+
+/* Profile Editor — Mobile Action Bar Fix */
+
+@media (max-width: 760px) {
+
+    /* Hide duplicate top buttons */
+    .npe .npe-top {
+        display: block;
+        padding: 16px;
+    }
+
+    .npe .npe-top-actions {
+        display: none;
+    }
+
+    /* Clean breadcrumb */
+    .npe .npe-breadcrumb {
+        display: flex;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 10px;
+        font-size: 12px;
+    }
+
+    .npe .npe-breadcrumb a,
+    .npe .npe-breadcrumb strong {
+        white-space: nowrap;
+    }
+
+    /* Bottom action bar */
+    .npe .npe-mobile-save {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        position: sticky;
+        bottom: 0;
+        z-index: 20;
+        padding: 12px 14px;
+        padding-bottom: calc(
+            12px + env(safe-area-inset-bottom, 0px)
+        );
+        background: rgba(255,255,255,.97);
+        border-top: 1px solid #E2E7EF;
+        box-shadow: 0 -8px 24px rgba(23,27,37,.06);
+    }
+
+    .npe .npe-mobile-save .npe-button {
+        width: auto;
+        min-height: 46px;
+        margin: 0;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .npe .npe-mobile-discard {
+        flex: 0 0 32%;
+    }
+
+    .npe .npe-mobile-submit {
+        flex: 1;
+    }
+}
+
+</style>
+
     <script defer src="{{ asset('js/nfc-profile-photo-adjust.js') }}"></script>
     @php
         $profile = $this->profile;
@@ -37,7 +262,7 @@
     @endif
 
     <div class="npe-intro">
-        <div><h1>Edit Digital Profile<span>.</span></h1><p>Customise how your profile appears when someone scans your NFC card.</p></div>
+        <div><h1>Edit Digital Profile<span>.</span></h1><p>Make your digital identity stand out. Customise how your profile looks when shared through QR codes, NFC cards or a direct link.</p></div>
         <div class="npe-device" role="group" aria-label="Choose preview size">
             <button type="button" :class="device === 'mobile' && 'selected'" :aria-pressed="device === 'mobile'" x-on:click="device='mobile'; desktopPreviewOpen=false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg> Mobile</button>
             <button type="button" x-ref="desktopToggle" :class="device === 'desktop' && 'selected'" :aria-pressed="device === 'desktop'" x-on:click="device='desktop'; desktopPreviewOpen=true; $nextTick(() => $refs.closeDesktopPreview?.focus())"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg> Desktop</button>
@@ -182,7 +407,9 @@
                     @include('pages.profile-editor.preview-card-content')
                 </div>
             </div>
-            <p class="npe-preview-note">Preview only: profile details are drafts until you press Save Changes. Social and custom links save immediately. Public access requires an activated NFC card.</p>
+            <p class="npe-preview-note">Preview only: profile details are drafts until you press Save Changes. Social and custom links save immediately.
+A physical NFC card is optional. An enabled, publicly accessible profile can be shared through a QR code or direct link.
+</p>
         </aside>
     </div>
 
@@ -228,5 +455,30 @@
         </section>
     </div>
     </template>
-    <div class="npe-mobile-save"><button class="npe-button npe-dark" type="submit" form="npe-main-form">Save Profile Changes</button></div>
+
+<div class="npe-mobile-save">
+    <button
+        type="button"
+        class="npe-button npe-light npe-mobile-discard"
+        wire:click="discardChanges"
+    >
+        Discard
+    </button>
+
+    <button
+        type="submit"
+        form="npe-main-form"
+        class="npe-button npe-dark npe-mobile-submit"
+        wire:loading.attr="disabled"
+        wire:target="saveProfile,photo"
+    >
+        <span wire:loading.remove wire:target="saveProfile">
+            Save Changes
+        </span>
+        <span wire:loading wire:target="saveProfile">
+            Saving...
+        </span>
+    </button>
+</div>
+
 </div>

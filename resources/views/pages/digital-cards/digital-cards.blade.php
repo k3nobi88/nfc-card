@@ -81,6 +81,199 @@
         @media (max-width:1160px) { .dcx-grid { grid-template-columns:1fr } .dcx-metrics { gap:10px } }
         @media (max-width:750px) { .dcx-page { padding:24px 16px 36px } .dcx-header { align-items:flex-start;flex-direction:column } .dcx-metrics { grid-template-columns:1fr } .dcx-toolbar { align-items:flex-start;flex-direction:column } .dcx-form-grid { grid-template-columns:1fr } .dcx-body { padding:19px } .dcx-showcase { padding:22px } .dcx-counts { gap:6px } .dcx-count { padding:11px 8px } }
         @media (prefers-reduced-motion:reduce) { .dcx-page *, .dcx-page *::before,.dcx-page *::after { animation:none !important;transition:none !important } }
+
+/* NFC Connect — Obsidian Lime Digital Profiles */
+
+.dcx-page {
+    --ink: #171B25;
+    --forest: #171B25;
+    --deep: #171B25;
+    --mint: #B2F0DC;
+    --muted: #647084;
+    --line: #E2E7EF;
+    color: var(--ink);
+}
+
+.dcx-eyebrow {
+    color: #2957D4;
+}
+
+.dcx-title {
+    color: #171B25;
+}
+
+.dcx-subtitle,
+.dcx-toolbar-description,
+.dcx-footnote {
+    color: #647084;
+}
+
+/* Statistics */
+.dcx-metric {
+    border-color: #E2E7EF;
+    border-radius: 18px;
+    box-shadow: 0 6px 20px rgba(23,27,37,.025);
+}
+
+.dcx-metric:nth-child(2) {
+    background: #D8FA53;
+    border-color: #D8FA53;
+}
+
+.dcx-metric-icon {
+    background: #E8EEFF;
+    color: #2957D4;
+}
+
+.dcx-metric:nth-child(2) .dcx-metric-icon {
+    background: rgba(23,27,37,.09);
+    color: #171B25;
+}
+
+/* Filters */
+.dcx-tab {
+    color: #647084;
+    border-color: #E2E7EF;
+}
+
+.dcx-tab:hover {
+    background: #F4F6FA;
+    color: #171B25;
+}
+
+.dcx-tab.active {
+    color: #171B25;
+    background: #D8FA53;
+    border-color: #D8FA53;
+}
+
+/* Profile showcase */
+.dcx-profile {
+    border-color: #E2E7EF;
+    box-shadow: 0 8px 28px rgba(23,27,37,.04);
+}
+
+.dcx-showcase {
+    background:
+        radial-gradient(
+            circle at 95% 10%,
+            rgba(216,250,83,.15),
+            transparent 38%
+        ),
+        linear-gradient(135deg,#171B25,#303747);
+}
+
+.dcx-showcase::after {
+    border-color: rgba(216,250,83,.25);
+    box-shadow: 0 0 0 58px rgba(216,250,83,.035);
+}
+
+.dcx-brand span {
+    color: #D8FA53;
+}
+
+.dcx-showcase-sub,
+.dcx-showcase-path {
+    color: #B6BECD;
+}
+
+.dcx-chip {
+    color: #F5F7FA;
+    border-color: rgba(216,250,83,.3);
+}
+
+/* Profile information */
+.dcx-count {
+    background: #F4F6FA;
+    border-color: #E2E7EF;
+}
+
+.dcx-label,
+.dcx-help {
+    color: #647084;
+}
+
+.dcx-status.live {
+    background: #E3F8E9;
+    color: #166C4E;
+}
+
+.dcx-status.paused {
+    background: #E8EBF2;
+    color: #303747;
+}
+
+/* Buttons */
+.dcx-primary {
+    background: #D8FA53;
+    border-color: #D8FA53;
+    color: #171B25;
+}
+
+.dcx-primary:hover {
+    background: #C6ED35;
+    border-color: #C6ED35;
+    color: #171B25;
+}
+
+.dcx-secondary {
+    background: #FFFFFF;
+    border-color: #E2E7EF;
+    color: #171B25;
+}
+
+.dcx-secondary:hover {
+    background: #F4F6FA;
+    border-color: #BFC9D8;
+}
+
+.dcx-danger {
+    color: #B62B41;
+    border-color: #F4CBD3;
+}
+
+.dcx-primary:focus-visible,
+.dcx-secondary:focus-visible,
+.dcx-danger:focus-visible,
+.dcx-tab:focus-visible,
+.dcx-input:focus-visible {
+    outline: 3px solid #5078F7;
+    outline-offset: 3px;
+}
+
+/* Forms */
+.dcx-form {
+    border-color: #E2E7EF;
+}
+
+.dcx-form.inline {
+    background: #F4F6FA;
+}
+
+.dcx-field label {
+    color: #303747;
+}
+
+.dcx-input {
+    border-color: #E2E7EF;
+    color: #171B25;
+}
+
+.dcx-input:focus {
+    border-color: #5078F7;
+    box-shadow: 0 0 0 3px rgba(80,120,247,.12);
+}
+
+.dcx-soft-link,
+.dcx-action-loading {
+    color: #2957D4;
+}
+
+.dcx-empty-icon {
+    background: #E8EEFF;
+    color: #2957D4;
+}
+
     </style>
 
     @php
@@ -119,7 +312,7 @@
     <header class="dcx-header">
         <div>
             <p class="dcx-eyebrow">NFC Connect / {{ $activeAccount?->type === 'business' ? 'Business' : 'Personal' }} Identity</p>
-            <h1 class="dcx-title">Digital profiles<span style="color:#ff795d">.</span></h1>
+            <h1 class="dcx-title">Digital profiles<span style="color:#D8FA53">.</span></h1>
             <p class="dcx-subtitle">Manage the people and connections behind your NFC cards.</p>
         </div>
         @if ($canCreate)

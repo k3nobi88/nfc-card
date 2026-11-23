@@ -83,6 +83,168 @@
             color: #b91c1c;
             font-size: 13px;
         }
+
+/* =========================================
+   NFC CONNECT — OBSIDIAN LIME
+   NFC CLAIM PAGE
+   ========================================= */
+
+body {
+    min-height: 100dvh;
+    background:
+        radial-gradient(
+            circle at 10% 10%,
+            #344C88,
+            transparent 45%
+        ),
+        linear-gradient(145deg, #252D3B, #171B25);
+    color: #171B25;
+    font-family: Inter, 'Instrument Sans',
+        ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Main claim card */
+.card {
+    max-width: 480px;
+    padding: 36px;
+    background: #FFFFFF;
+    border: 1px solid #E2E7EF;
+    border-radius: 24px;
+    box-shadow: 0 24px 70px rgba(0,0,0,.16);
+}
+
+/* NFC Connect branding */
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #171B25;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -.3px;
+}
+
+.brand::before {
+    content: "N";
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    background: #D8FA53;
+    color: #171B25;
+    border-radius: 13px;
+    font-size: 22px;
+    font-weight: 900;
+}
+
+/* Typography */
+.card h1 {
+    margin: 30px 0 12px;
+    color: #171B25;
+    font-size: clamp(25px, 5vw, 31px);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -1px;
+}
+
+.card p {
+    color: #647084;
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+.card p strong {
+    color: #171B25;
+}
+
+/* Card information */
+.detail {
+    background: #F4F6FA;
+    border: 1px solid #E2E7EF;
+    border-radius: 16px;
+    padding: 20px;
+    margin: 24px 0;
+}
+
+.detail small {
+    display: block;
+    color: #2957D4;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.detail strong {
+    margin-top: 9px;
+    color: #171B25;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+/* Primary action */
+.button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    background: #D8FA53;
+    color: #171B25;
+    border: none;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    transition: background .2s ease;
+}
+
+.button:hover {
+    background: #C6ED35;
+}
+
+.button:focus-visible {
+    outline: 3px solid #5078F7;
+    outline-offset: 4px;
+}
+
+/* Error feedback */
+.error {
+    padding: 14px 16px;
+    background: #FFF0F2;
+    border: 1px solid #F5CAD1;
+    color: #B4233D;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+    body {
+        padding: 16px;
+    }
+
+    .card {
+        padding: 28px 22px;
+        border-radius: 20px;
+    }
+
+    .card h1 {
+        margin-top: 26px;
+    }
+
+    .detail {
+        padding: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .button {
+        transition: none;
+    }
+}
+
     </style>
 </head>
 <body>

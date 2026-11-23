@@ -116,4 +116,166 @@
     @media (prefers-reduced-motion: reduce) {
         .nfc-auth *, .nfc-auth *::before, .nfc-auth *::after { transition: none !important; }
     }
+
+/* ==========================================
+   NFC CONNECT — OBSIDIAN LIME AUTH V1
+   Applies to Login and Register
+   ========================================== */
+
+.nfc-auth {
+    --auth-forest: #171B25;
+    --auth-deep: #171B25;
+    --auth-ink: #171B25;
+    --auth-muted: #647084;
+    --auth-coral: #D8FA53;
+    --auth-line: #E2E7EF;
+
+    background: #F4F6FA;
+    color: #171B25;
+}
+
+/* Brand panel */
+.nfc-auth .nfc-auth__brand {
+    background:
+        radial-gradient(
+            circle at 90% 15%,
+            rgba(80,120,247,.24),
+            transparent 42%
+        ),
+        radial-gradient(
+            circle at 5% 90%,
+            rgba(216,250,83,.10),
+            transparent 44%
+        ),
+        linear-gradient(145deg,#171B25,#252D3B);
+}
+
+.nfc-auth .nfc-auth__brand::after {
+    border-color: rgba(216,250,83,.25);
+    box-shadow:
+        0 0 0 55px rgba(216,250,83,.035),
+        0 0 0 118px rgba(80,120,247,.035);
+}
+
+.nfc-auth .nfc-auth__mark {
+    background: #D8FA53;
+    color: #171B25;
+}
+
+.nfc-auth .nfc-auth__wordmark-text span,
+.nfc-auth .nfc-auth__hero em {
+    color: #D8FA53;
+}
+
+.nfc-auth .nfc-auth__eyebrow {
+    color: #B2F0DC;
+}
+
+.nfc-auth .nfc-auth__pitch,
+.nfc-auth .nfc-auth__mini-bottom small,
+.nfc-auth .nfc-auth__brand-foot {
+    color: #B6BECD;
+}
+
+.nfc-auth .nfc-auth__mini-card {
+    background: linear-gradient(
+        135deg,
+        rgba(216,250,83,.10),
+        rgba(80,120,247,.09)
+    );
+    border-color: rgba(216,250,83,.25);
+}
+
+/* Form panel */
+.nfc-auth .nfc-auth__form-side {
+    background: #F4F6FA;
+}
+
+.nfc-auth .nfc-auth__form-eyebrow {
+    color: #2957D4;
+}
+
+.nfc-auth .nfc-auth__title {
+    color: #171B25;
+}
+
+.nfc-auth .nfc-auth__subtitle,
+.nfc-auth .nfc-auth__hint,
+.nfc-auth .nfc-auth__legal {
+    color: #647084;
+}
+
+.nfc-auth .nfc-auth__label {
+    color: #303747;
+}
+
+/* Inputs */
+.nfc-auth .nfc-auth__input {
+    background: #FFFFFF;
+    border-color: #D5DCE6;
+    color: #171B25;
+}
+
+.nfc-auth .nfc-auth__input:hover {
+    border-color: #BFC9D8;
+}
+
+.nfc-auth .nfc-auth__input:focus {
+    border-color: #5078F7;
+    box-shadow: 0 0 0 4px rgba(80,120,247,.12);
+}
+
+.nfc-auth .nfc-auth__input[aria-invalid="true"],
+.nfc-auth .nfc-auth__input[aria-invalid="true"]:focus {
+    border-color: #B62B41;
+    box-shadow: 0 0 0 3px rgba(182,43,65,.10);
+}
+
+/* Primary CTA */
+.nfc-auth .nfc-auth__button {
+    background: #D8FA53;
+    color: #171B25;
+    box-shadow: none;
+}
+
+.nfc-auth .nfc-auth__button:hover {
+    background: #C6ED35;
+    box-shadow: 0 8px 24px rgba(23,27,37,.10);
+}
+
+/* Links & secondary actions */
+.nfc-auth .nfc-auth__link {
+    color: #2957D4;
+}
+
+.nfc-auth .nfc-auth__show {
+    color: #2957D4;
+}
+
+.nfc-auth .nfc-auth__show:hover {
+    background: #E8EEFF;
+}
+
+.nfc-auth .nfc-auth__remember {
+    color: #536074;
+}
+
+.nfc-auth .nfc-auth__remember input {
+    accent-color: #171B25;
+}
+
+.nfc-auth .nfc-auth__switch {
+    border-top-color: #E2E7EF;
+}
+
+.nfc-auth :is(
+    .nfc-auth__button,
+    .nfc-auth__link,
+    .nfc-auth__show,
+    .nfc-auth__wordmark
+):focus-visible {
+    outline: 3px solid #5078F7;
+    outline-offset: 3px;
+}
+
 </style>
