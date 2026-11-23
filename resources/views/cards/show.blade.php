@@ -68,7 +68,9 @@
 <body>
 @php
     $initial = mb_strtoupper(mb_substr(trim($card->display_name),0,1));
-    $photoUrl = $card->profile_photo ? \Illuminate\Support\Facades\Storage::disk('public')->url($card->profile_photo) : null;
+    $photoUrl = $card->profile_photo
+    ? asset('storage/' . ltrim($card->profile_photo, '/'))
+    : null;
     $theme = in_array($card->theme,['coral','midnight'],true) ? $card->theme : 'forest';
     $safeWebsite = filled($card->website) && filter_var($card->website,FILTER_VALIDATE_URL) && in_array(strtolower(parse_url($card->website,PHP_URL_SCHEME) ?? ''),['http','https'],true);
 @endphp
