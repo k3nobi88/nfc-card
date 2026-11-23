@@ -110,6 +110,148 @@
             .ws-select-page *, .ws-select-page *::before, .ws-select-page *::after { animation: none !important; transition: none !important; }
             .ws-card:hover, .ws-card:active { transform: none; }
         }
+
+/* ========================================
+   NFC CONNECT — OBSIDIAN LIME
+   WORKSPACE SELECTION V2
+   ======================================== */
+
+.ws-select-page {
+    --ws-ink: #171B25;
+    --ws-green: #171B25;
+    --ws-green-2: #2957D4;
+    --ws-muted: #647084;
+    --ws-line: #E2E7EF;
+    --ws-orange: #D8FA53;
+}
+
+/* Heading */
+.ws-eyebrow {
+    color: #2957D4;
+}
+
+.ws-title,
+.ws-section-title,
+.ws-name {
+    color: #171B25;
+}
+
+.ws-subtitle,
+.ws-description,
+.ws-section-count {
+    color: #647084;
+}
+
+/* Workspace cards */
+.ws-card {
+    background: #FFFFFF;
+    border-color: #E2E7EF;
+    box-shadow: 0 8px 28px rgba(23,27,37,.04);
+}
+
+.ws-card::before {
+    border-color: rgba(80,120,247,.18);
+    box-shadow:
+        0 0 0 48px rgba(80,120,247,.025),
+        0 0 0 105px rgba(216,250,83,.025);
+}
+
+.ws-card::after {
+    background: linear-gradient(
+        115deg,
+        transparent 44%,
+        rgba(80,120,247,.045) 50%,
+        transparent 56%
+    );
+}
+
+.ws-card:hover {
+    border-color: #BFC9D8;
+    box-shadow: 0 18px 38px rgba(23,27,37,.09);
+}
+
+/* Currently selected workspace */
+.ws-card.is-current {
+    border-color: #D8FA53;
+    background: linear-gradient(
+        135deg,
+        #FFFFFF 55%,
+        #F6FBE8
+    );
+}
+
+/* Workspace type icons */
+.ws-card[data-kind="business"] .ws-icon {
+    background: #E8EEFF;
+    color: #2957D4;
+}
+
+.ws-card[data-kind="personal"] .ws-icon {
+    background: #F0F6DB;
+    color: #171B25;
+}
+
+/* Availability badges */
+.ws-status {
+    background: #F4F6FA;
+    border-color: #E2E7EF;
+    color: #536074;
+}
+
+.ws-status::before {
+    background: #5078F7;
+}
+
+.ws-status.current {
+    background: #D8FA53;
+    border-color: #D8FA53;
+    color: #171B25;
+}
+
+.ws-status.current::before {
+    background: #171B25;
+}
+
+/* Workspace details */
+.ws-kind {
+    color: #2957D4;
+}
+
+.ws-card-bottom {
+    border-top-color: #E2E7EF;
+}
+
+.ws-action {
+    color: #171B25;
+}
+
+.ws-go {
+    background: #D8FA53;
+    color: #171B25;
+}
+
+/* Bottom information */
+.ws-foot {
+    background: #FFFFFF;
+    border-color: #E2E7EF;
+    color: #647084;
+}
+
+.ws-foot svg {
+    color: #2957D4;
+}
+
+/* Loading and keyboard accessibility */
+.ws-spinner {
+    border-color: #D5DCE6;
+    border-top-color: #2957D4;
+}
+
+.ws-card:focus-visible {
+    outline: 3px solid #5078F7;
+    outline-offset: 4px;
+}
+
     </style>
 
     <header class="ws-select-intro">

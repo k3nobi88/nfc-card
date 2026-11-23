@@ -165,6 +165,242 @@
     }
 }
 
+/* ==========================================
+   NFC CONNECT — OBSIDIAN LIME
+   SUPER ADMIN OVERVIEW V2
+   ========================================== */
+
+.ov2 {
+    color: #171B25;
+}
+
+/* Heading */
+.ov2 .ov2-eyebrow {
+    color: #2957D4;
+}
+
+.ov2 .ov2-greeting {
+    color: #171B25;
+}
+
+.ov2 .ov2-subtitle {
+    color: #647084;
+}
+
+.ov2 .ov2-date {
+    background: #FFFFFF;
+    border-color: #E2E7EF;
+    color: #536074;
+}
+
+/* KPI cards */
+.ov2 .ov2-metric,
+.ov2 .ov2-panel {
+    border-color: #E2E7EF;
+    box-shadow: 0 8px 28px rgba(23,27,37,.035);
+}
+
+.ov2 .ov2-metric-number {
+    color: #171B25;
+}
+
+.ov2 .ov2-metric-label {
+    color: #536074;
+}
+
+.ov2 .ov2-metric-icon {
+    background: #E8EEFF;
+    color: #2957D4;
+}
+
+.ov2 .ov2-metric-tag {
+    background: #F4F6FA;
+    color: #536074;
+}
+
+/* First KPI — Obsidian */
+.ov2 .ov2-feature {
+    background: linear-gradient(
+        135deg,
+        #171B25,
+        #303747
+    );
+    border-color: #303747;
+    color: #FFFFFF;
+}
+
+.ov2 .ov2-feature .ov2-metric-number {
+    color: #FFFFFF;
+}
+
+.ov2 .ov2-feature .ov2-metric-label {
+    color: #B6BECD;
+}
+
+.ov2 .ov2-feature .ov2-metric-icon {
+    background: rgba(216,250,83,.12);
+    color: #D8FA53;
+}
+
+.ov2 .ov2-feature .ov2-metric-tag {
+    background: #D8FA53;
+    color: #171B25;
+}
+
+.ov2 .ov2-feature::before,
+.ov2 .ov2-feature::after {
+    border-color: rgba(216,250,83,.18);
+}
+
+/* Second KPI — Voltage Lime */
+.ov2 .ov2-metric:nth-child(2) {
+    background: #D8FA53;
+    border-color: #D8FA53;
+}
+
+.ov2 .ov2-metric:nth-child(2) .ov2-metric-icon,
+.ov2 .ov2-metric:nth-child(2) .ov2-metric-tag {
+    background: rgba(23,27,37,.09);
+    color: #171B25;
+}
+
+/* Fourth KPI — Electric Blue tint */
+.ov2 .ov2-metric:nth-child(4) {
+    background: #E8EEFF;
+    border-color: #D9E3FF;
+}
+
+/* Quick actions */
+.ov2 .ov2-quick-actions a {
+    background: #FFFFFF;
+    border-color: #E2E7EF;
+    color: #171B25;
+}
+
+.ov2 .ov2-quick-actions a:hover {
+    background: #F4F6FA;
+    border-color: #BFC9D8;
+}
+
+.ov2 .ov2-quick-actions a span {
+    color: #2957D4;
+}
+
+/* Analytics panels */
+.ov2 .ov2-panel-title {
+    color: #171B25;
+}
+
+.ov2 .ov2-panel-sub,
+.ov2 .ov2-ring-caption,
+.ov2 .ov2-legend-label {
+    color: #647084;
+}
+
+.ov2 .ov2-label-pill {
+    background: #F4F6FA;
+    border-color: #E2E7EF;
+    color: #536074;
+}
+
+.ov2 .ov2-ring-value,
+.ov2 .ov2-legend-num {
+    color: #171B25;
+}
+
+/* Activation status */
+.ov2 .ov2-health {
+    background: #FFFFFF;
+}
+
+.ov2 .ov2-health-number {
+    color: #171B25;
+}
+
+.ov2 .ov2-health-label {
+    color: #647084;
+}
+
+.ov2 .ov2-progress {
+    background: #E8EBF2;
+}
+
+.ov2 .ov2-progress-fill {
+    background: linear-gradient(
+        90deg,
+        #5078F7,
+        #2957D4
+    );
+}
+
+.ov2 .ov2-health-tile {
+    background: #E8EEFF;
+}
+
+.ov2 .ov2-health-tile:last-child {
+    background: #FFF1D6;
+}
+
+.ov2 .ov2-health-tile strong {
+    color: #171B25;
+}
+
+.ov2 .ov2-health-tile:last-child strong {
+    color: #9A5800;
+}
+
+/* Recent NFC cards table */
+.ov2 .ov2-table th {
+    background: #F4F6FA;
+    color: #647084;
+}
+
+.ov2 .ov2-table td {
+    border-top-color: #E2E7EF;
+    color: #536074;
+}
+
+.ov2 .ov2-cardicon {
+    background: #E8EEFF;
+    color: #2957D4;
+}
+
+.ov2 .ov2-cardname {
+    color: #171B25;
+}
+
+.ov2 .ov2-cardlink,
+.ov2 .ov2-view-link {
+    color: #2957D4;
+}
+
+.ov2 .ov2-badge-green {
+    background: #E3F8E9;
+    color: #166C4E;
+}
+
+.ov2 .ov2-badge-orange {
+    background: #FFF1D6;
+    color: #9A5800;
+}
+
+.ov2 .ov2-badge-gray {
+    background: #E8EBF2;
+    color: #303747;
+}
+
+/* Interaction */
+.ov2 .ov2-clickable:hover {
+    box-shadow: 0 14px 32px rgba(23,27,37,.13);
+}
+
+.ov2 .ov2-clickable:focus-visible,
+.ov2 .ov2-quick-actions a:focus-visible,
+.ov2 .ov2-cardlink:focus-visible {
+    outline: 3px solid #5078F7;
+    outline-offset: 3px;
+}
+
     </style>
 
     @php
@@ -179,7 +415,7 @@
             <div class="ov2-eyebrow">Your platform at a glance</div>
 
 <h1 class="ov2-greeting">
-    Welcome back, {{ $firstName }}<span style="color:#f27b57">.</span>
+    Welcome back, {{ $firstName }}<span style="color:#D8FA53">.</span>
 </h1>
 
             <p class="ov2-subtitle">Manage cards, monitor activation and keep NFC Connect running smoothly.</p>
@@ -249,11 +485,11 @@
         <div class="ov2-panel">
             <div class="ov2-panel-head"><div><h2 class="ov2-panel-title">NFC inventory distribution</h2><p class="ov2-panel-sub">Ownership breakdown of physical cards</p></div><span class="ov2-label-pill">All time</span></div>
             <div class="ov2-inventory-body">
-                <div class="ov2-ring" role="img" aria-label="{{ $claimedPct }} percent of NFC cards claimed" style="background:conic-gradient(#0c6552 {{ $claimedPct }}%, #e8eee9 0)"><div class="ov2-ring-center"><span class="ov2-ring-value">{{ $claimedPct }}%</span><span class="ov2-ring-caption">Claimed</span></div></div>
+                <div class="ov2-ring" role="img" aria-label="{{ $claimedPct }} percent of NFC cards claimed" style="background:conic-gradient(#2957D4 {{ $claimedPct }}%, #E8EBF2 0)"><div class="ov2-ring-center"><span class="ov2-ring-value">{{ $claimedPct }}%</span><span class="ov2-ring-caption">Claimed</span></div></div>
                 <div class="ov2-legend">
-                    <div class="ov2-legend-row"><div class="ov2-legend-label"><span class="ov2-dot" style="background:#0c6552"></span>Claimed cards</div><strong class="ov2-legend-num">{{ $stats['claimed'] }}</strong></div>
-                    <div class="ov2-legend-row"><div class="ov2-legend-label"><span class="ov2-dot" style="background:#e1e9e1"></span>Unclaimed cards</div><strong class="ov2-legend-num">{{ $stats['unclaimed'] }}</strong></div>
-                    <div class="ov2-legend-row"><div class="ov2-legend-label"><span class="ov2-dot" style="background:#ff8b68"></span>Total cards</div><strong class="ov2-legend-num">{{ $stats['nfc_cards'] }}</strong></div>
+                    <div class="ov2-legend-row"><div class="ov2-legend-label"><span class="ov2-dot" style="background:#2957D4"></span>Claimed cards</div><strong class="ov2-legend-num">{{ $stats['claimed'] }}</strong></div>
+                    <div class="ov2-legend-row"><div class="ov2-legend-label"><span class="ov2-dot" style="background:#E8EBF2"></span>Unclaimed cards</div><strong class="ov2-legend-num">{{ $stats['unclaimed'] }}</strong></div>
+                    <div class="ov2-legend-row"><div class="ov2-legend-label"><span class="ov2-dot" style="background:#D8FA53"></span>Total cards</div><strong class="ov2-legend-num">{{ $stats['nfc_cards'] }}</strong></div>
                 </div>
             </div>
         </div>

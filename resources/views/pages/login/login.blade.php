@@ -9,7 +9,7 @@
 
         <div class="nfc-auth__brand-content">
             <span class="nfc-auth__eyebrow">Your digital identity, simplified</span>
-            <h2 class="nfc-auth__hero">One card.<br><em>Every connection.</em></h2>
+            <h2 class="nfc-auth__hero">One identity.<br><em>Every connection.</em></h2>
             <p class="nfc-auth__pitch">Manage your digital profile and NFC cards from one personal workspace.</p>
 
             <div class="nfc-auth__mini-card" aria-hidden="true">

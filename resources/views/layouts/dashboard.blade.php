@@ -276,6 +276,150 @@
             *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
             .dashboard-content, .sidebar-nav .sidebar-link { transform: none !important; }
         }
+
+/* NFC Connect — Obsidian Lime UI v1 */
+
+:root {
+    --nfc-primary: #D8FA53;
+    --nfc-secondary: #5078F7;
+    --nfc-accent: #B2F0DC;
+    --nfc-obsidian: #171B25;
+    --nfc-background: #F4F6FA;
+    --nfc-surface: #FFFFFF;
+
+    --nc-text: #171B25;
+    --nc-muted: #647084;
+    --nc-border: #E2E7EF;
+    --nc-background: #F4F6FA;
+}
+
+body {
+    background: #E8EDF3;
+}
+
+.dashboard-sidebar {
+    background: var(--nfc-obsidian);
+    border-right-color: #303747;
+}
+
+.sidebar-brand,
+.sidebar-brand-title {
+    color: #F5F7FA;
+}
+
+.sidebar-logo {
+    background: var(--nfc-primary);
+    color: var(--nfc-obsidian);
+    box-shadow: none;
+}
+
+.sidebar-brand-subtitle,
+.sidebar-section-label {
+    color: #B6BECD;
+}
+
+.sidebar-link {
+    color: #B6BECD;
+}
+
+.sidebar-link:hover {
+    background: #303747;
+    color: #FFFFFF;
+    transform: none;
+}
+
+.sidebar-link.active,
+.sidebar-link.active:hover {
+    background: var(--nfc-primary);
+    color: var(--nfc-obsidian);
+    box-shadow: none;
+    transform: none;
+}
+
+.sidebar-divider {
+    background: #303747;
+}
+
+.sidebar-workspace {
+    background: #252A38;
+    border-color: #303747;
+}
+
+.sidebar-workspace-title {
+    color: #F5F7FA;
+}
+
+.sidebar-workspace-eyebrow,
+.sidebar-workspace-caption {
+    color: #B6BECD;
+}
+
+.sidebar-footer {
+    border-top-color: #303747;
+}
+
+.sidebar-logout:hover {
+    color: #FFB4C0;
+    background: #303747;
+}
+
+/* Obsidian Lime — Topbar Polish */
+
+.dashboard-topbar {
+    background: #FFFFFF;
+    border-bottom: 1px solid #E2E7EF;
+}
+
+.topbar-symbol {
+    background: #F0F6DB;
+    color: #171B25;
+}
+
+.topbar-eyebrow {
+    color: #647084;
+}
+
+.topbar-title {
+    color: #171B25;
+}
+
+.topbar-workspace-pill {
+    background: #F4F6FA;
+    border-color: #E2E7EF;
+    color: #303747;
+}
+
+.topbar-admin-link {
+    color: #2957D4;
+}
+
+.topbar-admin-link:hover {
+    background: #E8EEFF;
+}
+
+.user-avatar {
+    background: #171B25;
+    color: #D8FA53;
+}
+
+.profile-trigger:hover {
+    border-color: #BFC9D8;
+    box-shadow: 0 6px 20px rgba(23,27,37,.07);
+}
+
+.profile-menu-item {
+    color: #303747;
+}
+
+.profile-menu-item:hover {
+    background: #F4F6FA;
+    color: #171B25;
+}
+
+.mobile-menu-button {
+    color: #171B25;
+}
+
     </style>
 </head>
 <body>
@@ -304,7 +448,7 @@
         <a href="{{ route($overviewRoute) }}" class="sidebar-brand" @click="mobileNavOpen = false">
             <div class="sidebar-logo" aria-hidden="true">N</div>
             <div>
-                <span class="sidebar-brand-title">NFC Connect<span style="color:var(--nc-orange)">.</span></span>
+                <span class="sidebar-brand-title">NFC Connect<span style="color:#D8FA53">.</span></span>
                 <span class="sidebar-brand-subtitle">CUSTOMER WORKSPACE</span>
             </div>
         </a>
@@ -352,7 +496,7 @@
                 {{ $activeAccount ? ($activeAccount->type === 'business' ? 'Business account' : 'Personal account') : 'Select an account to manage your cards.' }}
             </div>
             @if ($accountCount > 1)
-                <a href="{{ route('dashboard.select-workspace') }}" style="display:inline-block;margin-top:12px;color:var(--nc-forest);font-size:11px;font-weight:800;text-decoration:none;">Switch workspace &rarr;</a>
+                <a href="{{ route('dashboard.select-workspace') }}" style="display:inline-block;margin-top:12px;color:#D8FA53;font-size:11px;font-weight:800;text-decoration:none;">Switch workspace &rarr;</a>
             @endif
         </section>
         <div class="sidebar-footer">

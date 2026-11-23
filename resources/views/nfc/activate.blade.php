@@ -94,6 +94,106 @@
             font-size: 12px;
             line-height: 1.6;
         }
+
+/* NFC Connect — Obsidian Lime Activation */
+
+body {
+    min-height: 100dvh;
+    background:
+        radial-gradient(circle at 10% 10%, #344C88, transparent 45%),
+        linear-gradient(145deg, #252D3B, #171B25);
+    color: #171B25;
+    font-family: Inter, 'Instrument Sans',
+        ui-sans-serif, system-ui, sans-serif;
+}
+
+.activation-card {
+    max-width: 460px;
+    padding: 36px 30px;
+    background: #FFFFFF;
+    border: 1px solid #E2E7EF;
+    border-radius: 24px;
+    box-shadow: 0 24px 70px rgba(0,0,0,.16);
+}
+
+.brand {
+    color: #2957D4;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.card-icon {
+    display: grid;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 22px;
+    background: #F0F6DB;
+    border-radius: 22px;
+    font-size: 36px;
+}
+
+.activation-card h1 {
+    color: #171B25;
+    font-size: clamp(24px, 5vw, 30px);
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.description {
+    color: #647084;
+}
+
+.steps {
+    background: #F4F6FA;
+    border: 1px solid #E2E7EF;
+    border-radius: 16px;
+}
+
+.steps p {
+    color: #536074;
+    line-height: 1.7;
+}
+
+.button {
+    background: #D8FA53;
+    color: #171B25;
+    border-radius: 12px;
+    font-weight: 800;
+    transition: background .2s ease;
+}
+
+.button:hover {
+    background: #C6ED35;
+}
+
+.button:focus-visible {
+    outline: 3px solid #5078F7;
+    outline-offset: 4px;
+}
+
+.footnote {
+    color: #647084;
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 16px;
+    }
+
+    .activation-card {
+        padding: 32px 22px;
+        border-radius: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .button {
+        transition: none;
+    }
+}
+
     </style>
 </head>
 <body>
