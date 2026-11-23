@@ -28,7 +28,7 @@ Route::get('/activate/{token}', NfcActivationController::class)
 
 
 Route::livewire('/dashboard', 'pages::dashboard')
-    ->middleware('auth')
+    ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
 
@@ -39,6 +39,16 @@ Route::livewire('/login', 'pages::login')
 Route::livewire('/register', 'pages::register')
     ->middleware('guest')
     ->name('register');
+
+// NFC Connect — Password recovery (Laravel password broker).
+Route::get('/forgot-password', [\App\Http\Controllers\Auth\PasswordResetController::class, 'showRequestForm'])
+    ->middleware('guest')->name('password.request');
+Route::post('/forgot-password', [\App\Http\Controllers\Auth\PasswordResetController::class, 'sendLink'])
+    ->middleware(['guest', 'throttle:5,1'])->name('password.email');
+Route::get('/reset-password/{token}', [\App\Http\Controllers\Auth\PasswordResetController::class, 'showResetForm'])
+    ->middleware('guest')->name('password.reset');
+Route::post('/reset-password', [\App\Http\Controllers\Auth\PasswordResetController::class, 'reset'])
+    ->middleware(['guest', 'throttle:5,1'])->name('password.update');
 
 Route::post('/logout', function (Request $request) {
     Auth::logout();
@@ -51,24 +61,24 @@ Route::post('/logout', function (Request $request) {
 
 
 Route::livewire('/dashboard/digital-cards', 'pages::digital-cards')
-    ->middleware('auth')
+    ->middleware(['auth', 'verified'])
     ->name('dashboard.digital-cards');
 
 
 Route::livewire('/dashboard/nfc-cards', 'pages::nfc-cards')
-    ->middleware('auth')
+    ->middleware(['auth', 'verified'])
     ->name('dashboard.nfc-cards');
 
 Route::livewire('/dashboard/business', 'pages::business')
-    ->middleware('auth')
+    ->middleware(['auth', 'verified'])
     ->name('dashboard.business');
 
 Route::livewire('/dashboard/business/team-members', 'pages::team-members')
-    ->middleware('auth')
+    ->middleware(['auth', 'verified'])
     ->name('dashboard.business.team-members');
 
 Route::livewire('/dashboard/select-workspace', 'pages::workspace-select')
-    ->middleware('auth')
+    ->middleware(['auth', 'verified'])
     ->name('dashboard.select-workspace');
 
 
@@ -105,12 +115,12 @@ Route::post('/team-invitations/{token}/accept', [
 
 
 Route::livewire('/super-admin', 'pages::super-admin.overview')
-    ->middleware(['auth', 'super.admin'])
+    ->middleware(['auth', 'verified', 'super.admin'])
     ->name('super-admin.dashboard');
 
 
 Route::livewire('/super-admin/nfc-inventory', 'pages::super-admin.nfc-inventory')
-    ->middleware(['auth', 'super.admin'])
+    ->middleware(['auth', 'verified', 'super.admin'])
     ->name('super-admin.nfc-inventory');
 
 /*
@@ -129,9 +139,11 @@ Route::middleware('auth')->group(function () {
         function (EmailVerificationRequest $request) {
             $request->fulfill();
 
-            return redirect()
-                ->route('dashboard')
-                ->with('success', 'Email verified successfully.');
+
+return redirect()
+    ->intended(route('dashboard'))
+    ->with('success', 'Email verified successfully.');
+
         }
     )->middleware(['signed', 'throttle:6,1'])
      ->name('verification.verify');
@@ -152,3 +164,31 @@ Route::middleware('auth')->group(function () {
      ->name('verification.send');
 
 });
+
+// Dedicated Digital Profile Editor
+
+Route::livewire('/dashboard/digital-cards/{card}/edit', 'pages::profile-editor')
+    ->middleware(['auth', 'verified'])
+    ->name('dashboard.digital-cards.edit');
+
+/*
+|--------------------------------------------------------------------------
+| NFC Email Activation Invitation
+|--------------------------------------------------------------------------
+*/
+
+Route::get(
+    '/nfc/claim/{token}',
+    \App\Http\Controllers\NfcInvitationController::class
+)
+    ->middleware(['auth', 'throttle:10,1'])
+    ->where('token', '[A-Za-z0-9]{64}')
+    ->name('nfc.invitation.show');
+
+Route::post(
+    '/nfc/claim/{token}',
+    [\App\Http\Controllers\NfcInvitationController::class, 'claim']
+)
+    ->middleware(['auth', 'verified', 'throttle:5,1'])
+    ->where('token', '[A-Za-z0-9]{64}')
+    ->name('nfc.invitation.claim');

@@ -79,7 +79,7 @@ class QrCodeApiTest extends TestCase
             ->assertOk();
     }
 
-public function test_profile_without_nfc_cannot_generate_qr_code(): void
+public function test_profile_without_nfc_can_generate_qr_code(): void
 {
     $user = \App\Models\User::factory()->create();
 
@@ -90,7 +90,8 @@ public function test_profile_without_nfc_cannot_generate_qr_code(): void
     ]);
 
     $this->get('/api/cards/qr-without-nfc/qrcode')
-        ->assertNotFound();
+    ->assertOk()
+    ->assertHeader('Content-Type', 'image/svg+xml');
 }
 
 }

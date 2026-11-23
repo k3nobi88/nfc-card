@@ -260,6 +260,148 @@
     cursor: not-allowed;
 }
 
+/* NFC Connect — Premium Team Management Polish */
+
+.team-page {
+    --team-green: #075548;
+    --team-ink: #15352d;
+    --team-muted: #73877f;
+    --team-border: #e1e9e3;
+
+    max-width: 1540px;
+    margin: 0 auto;
+    padding: 32px 36px 48px;
+    color: var(--team-ink);
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+.team-eyebrow {
+    color: #087661;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+
+.team-title {
+    color: var(--team-ink);
+    font-size: clamp(28px, 3vw, 38px);
+    font-weight: 820;
+    letter-spacing: -1.3px;
+}
+
+.team-subtitle,
+.team-invite-description,
+.team-count {
+    color: var(--team-muted);
+}
+
+.team-card,
+.team-pending-card,
+.team-invite-card {
+    border: 1px solid var(--team-border);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 7px 25px rgba(27, 54, 40, .025);
+}
+
+.team-invite-title,
+.team-card-header h2 {
+    color: var(--team-ink);
+    font-weight: 800;
+    letter-spacing: -.4px;
+}
+
+.team-input {
+    min-height: 48px;
+    border: 1px solid #d7e5dc;
+    border-radius: 11px;
+    color: var(--team-ink);
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.team-input:focus {
+    outline: none;
+    border-color: var(--team-green);
+    box-shadow: 0 0 0 3px rgba(7, 85, 72, .1);
+}
+
+.team-invite-button {
+    min-height: 46px;
+    padding: 12px 20px;
+    border-radius: 11px;
+    background: var(--team-green);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 750;
+    transition: background .2s, transform .2s;
+}
+
+.team-invite-button:hover:not(:disabled) {
+    background: #08715f;
+    transform: translateY(-1px);
+}
+
+.team-invite-button:focus-visible,
+.team-revoke-button:focus-visible {
+    outline: 3px solid #83cbb2;
+    outline-offset: 3px;
+}
+
+.team-avatar {
+    background: #e8f3ec;
+    color: var(--team-green);
+    font-weight: 800;
+}
+
+.team-role {
+    background: #e4f4e9;
+    color: #086748;
+    font-weight: 750;
+}
+
+.team-table th {
+    background: #f8faf7;
+    color: #80958a;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.team-table td {
+    border-top-color: #edf2ee;
+    color: var(--team-ink);
+}
+
+.team-table tbody tr:hover {
+    background: #fafcf9;
+}
+
+.team-pending-status {
+    background: #fff2e8;
+    color: #a45e27;
+}
+
+@media (max-width: 768px) {
+    .team-page {
+        padding: 23px 16px 40px;
+    }
+
+    .team-invite-card {
+        padding: 20px;
+    }
+
+    .team-card-header {
+        gap: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .team-invite-button,
+    .team-input {
+        transition: none;
+    }
+}
+
     </style>
 
     <header class="team-heading">
@@ -375,7 +517,9 @@
             <h2>Company Team</h2>
 
             <span class="team-count">
-                {{ $members->count() }} Members
+
+{{ $members->count() }} {{ \Illuminate\Support\Str::plural('Member', $members->count()) }}
+
             </span>
         </div>
 

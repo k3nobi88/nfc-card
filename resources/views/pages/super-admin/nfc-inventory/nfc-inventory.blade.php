@@ -784,6 +784,350 @@
 
 }
 
+/* ==========================================
+   NFC CONNECT — OBSIDIAN LIME
+   SUPER ADMIN NFC INVENTORY V2
+   ========================================== */
+
+/* Headings */
+.inventory-page .inventory-eyebrow {
+    color: #2957D4;
+}
+
+.inventory-page .inventory-title {
+    color: #171B25;
+    font-weight: 800;
+    letter-spacing: -1.2px;
+}
+
+.inventory-page .inventory-subtitle,
+.inventory-page .inventory-panel-description,
+.inventory-page .inventory-note {
+    color: #647084;
+}
+
+/* Main surfaces */
+.inventory-page .inventory-provision,
+.inventory-page .inventory-panel,
+.inventory-page .inventory-stat {
+    background: #FFFFFF;
+    border-color: #E2E7EF;
+    border-radius: 18px;
+    box-shadow: 0 8px 28px rgba(23,27,37,.035);
+}
+
+/* Provision form */
+.inventory-page .inventory-provision h2,
+.inventory-page .inventory-panel-title {
+    color: #171B25;
+}
+
+.inventory-page .inventory-provision p {
+    color: #647084;
+}
+
+.inventory-page .inventory-provision-input,
+.inventory-page .inventory-input,
+.inventory-page .inventory-select {
+    background: #FFFFFF;
+    border-color: #D5DCE6;
+    color: #171B25;
+}
+
+.inventory-page .inventory-provision-input:focus,
+.inventory-page .inventory-input:focus,
+.inventory-page .inventory-select:focus {
+    outline: none;
+    border-color: #5078F7;
+    box-shadow: 0 0 0 3px rgba(80,120,247,.12);
+}
+
+/* Primary buttons */
+.inventory-page .inventory-provision-button {
+    background: #D8FA53;
+    border: 1px solid #D8FA53;
+    color: #171B25;
+    box-shadow: none;
+}
+
+.inventory-page .inventory-provision-button:hover:not(:disabled) {
+    background: #C6ED35;
+    border-color: #C6ED35;
+}
+
+.inventory-page .inventory-provision-button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+/* Statistics */
+.inventory-page .inventory-stat-number {
+    color: #171B25;
+}
+
+.inventory-page .inventory-stat-label {
+    color: #647084;
+}
+
+.inventory-page .inventory-stat:nth-child(1) {
+    background: #171B25;
+    border-color: #171B25;
+}
+
+.inventory-page .inventory-stat:nth-child(1)
+.inventory-stat-number {
+    color: #FFFFFF;
+}
+
+.inventory-page .inventory-stat:nth-child(1)
+.inventory-stat-label {
+    color: #B6BECD;
+}
+
+.inventory-page .inventory-stat:nth-child(2) {
+    background: #D8FA53;
+    border-color: #D8FA53;
+}
+
+.inventory-page .inventory-stat:nth-child(2)
+.inventory-stat-label {
+    color: #303747;
+}
+
+.inventory-page .inventory-stat:nth-child(4) {
+    background: #E8EEFF;
+    border-color: #D9E3FF;
+}
+
+.inventory-page .inventory-stat:hover {
+    border-color: #BFC9D8;
+    box-shadow: 0 12px 28px rgba(23,27,37,.08);
+}
+
+/* Inventory filters */
+.inventory-page .inventory-toolbar,
+.inventory-page .inventory-quick-filters {
+    border-bottom-color: #E2E7EF;
+}
+
+.inventory-page .inventory-quick-filters {
+    background: #FFFFFF;
+}
+
+.inventory-page .inventory-filter-chip {
+    background: #F4F6FA;
+    border-color: #E2E7EF;
+    color: #536074;
+}
+
+.inventory-page .inventory-filter-chip:hover {
+    background: #E8EEFF;
+    color: #2957D4;
+}
+
+.inventory-page .inventory-filter-chip.selected {
+    background: #D8FA53;
+    border-color: #D8FA53;
+    color: #171B25;
+    box-shadow: none;
+}
+
+.inventory-page .inventory-filter-chip.selected span {
+    background: rgba(23,27,37,.10);
+}
+
+/* Inventory table */
+.inventory-page .inventory-table th {
+    background: #F4F6FA;
+    color: #647084;
+}
+
+.inventory-page .inventory-table td {
+    border-top-color: #E2E7EF;
+    color: #303747;
+}
+
+.inventory-page .inventory-table tbody tr:hover {
+    background: #F7F9FE;
+}
+
+.inventory-page .inventory-card-name {
+    color: #171B25;
+}
+
+.inventory-page .inventory-secondary {
+    color: #647084;
+}
+
+/* Status — semantic colors */
+.inventory-page .inventory-badge-blue {
+    background: #E8EEFF;
+    color: #2957D4;
+}
+
+.inventory-page .inventory-badge-green {
+    background: #E3F8E9;
+    color: #166C4E;
+}
+
+.inventory-page .inventory-badge-orange {
+    background: #FFF1D6;
+    color: #9A5800;
+}
+
+.inventory-page .inventory-badge-gray {
+    background: #E8EBF2;
+    color: #303747;
+}
+
+/* View Details button */
+.inventory-page .inventory-view-button {
+    background: #FFFFFF;
+    border-color: #D5DCE6;
+    color: #171B25;
+}
+
+.inventory-page .inventory-view-button:hover {
+    background: #F4F6FA;
+    border-color: #BFC9D8;
+    box-shadow: none;
+}
+
+/* Drawer */
+.inventory-page .nfc-drawer-overlay {
+    background: rgba(10,15,25,.62);
+}
+
+.inventory-page .nfc-drawer {
+    background: #F4F6FA;
+    color: #171B25;
+}
+
+.inventory-page .nfc-drawer-header {
+    background: #FFFFFF;
+    border-bottom-color: #E2E7EF;
+}
+
+.inventory-page .nfc-drawer-eyebrow {
+    color: #2957D4;
+}
+
+.inventory-page .nfc-drawer-title {
+    color: #171B25;
+}
+
+.inventory-page .nfc-drawer-close {
+    background: #F4F6FA;
+    border-color: #E2E7EF;
+    color: #171B25;
+}
+
+/* NFC card preview */
+.inventory-page .nfc-preview-card {
+    background: linear-gradient(
+        135deg,
+        #171B25 0%,
+        #252D3B 65%,
+        #303747 100%
+    );
+    border: 1px solid #303747;
+    box-shadow: 0 12px 28px rgba(23,27,37,.12);
+}
+
+.inventory-page .nfc-preview-card::after {
+    border-color: rgba(216,250,83,.3);
+    box-shadow: 0 0 0 48px rgba(216,250,83,.04);
+}
+
+.inventory-page .nfc-preview-brand {
+    color: #D8FA53;
+}
+
+/* Details and activation progress */
+.inventory-page .nfc-detail-section h3 {
+    color: #171B25;
+}
+
+.inventory-page .nfc-detail-row {
+    border-bottom-color: #E2E7EF;
+}
+
+.inventory-page .nfc-detail-row span:first-child {
+    color: #647084;
+}
+
+.inventory-page .nfc-detail-row strong {
+    color: #171B25;
+}
+
+.inventory-page .nfc-progress-item {
+    color: #303747;
+}
+
+.inventory-page .nfc-progress-indicator {
+    background: #E8EBF2;
+    color: #647084;
+}
+
+.inventory-page .nfc-progress-indicator.complete {
+    background: #D8FA53;
+    color: #171B25;
+}
+
+/* NFC URL and Copy button */
+.inventory-page .nfc-url-input {
+    background: #FFFFFF;
+    border-color: #D5DCE6;
+    color: #303747;
+}
+
+.inventory-page .nfc-copy-button {
+    background: #171B25;
+    color: #FFFFFF;
+}
+
+.inventory-page .nfc-copy-button:hover {
+    background: #303747;
+    box-shadow: none;
+}
+
+/* Keep warnings visually distinct */
+.inventory-page .nfc-warning {
+    background: #FFF1D6;
+    color: #9A5800;
+    border: 1px solid #F2DCA9;
+}
+
+/* Provision result and supporting actions */
+.inventory-page .inventory-result {
+    background: #F4F6FA;
+    border-color: #E2E7EF;
+}
+
+.inventory-page .inventory-result-value {
+    background: #FFFFFF;
+    border-color: #D5DCE6;
+    color: #171B25;
+}
+
+.inventory-page .inventory-dismiss,
+.inventory-page .inventory-clear-button {
+    background: #FFFFFF;
+    border: 1px solid #D5DCE6;
+    color: #171B25;
+}
+
+/* Focus accessibility */
+.inventory-page :is(
+    button,
+    a,
+    input,
+    select
+):focus-visible {
+    outline: 3px solid #5078F7;
+    outline-offset: 3px;
+}
+
     </style>
 
     @php
@@ -1121,15 +1465,21 @@
                             </td>
 
                             <td>
-                                @if ($card->is_active)
-                                    <span class="inventory-badge inventory-badge-green">
-                                        Active
-                                    </span>
-                                @else
-                                    <span class="inventory-badge inventory-badge-orange">
-                                        Inactive
-                                    </span>
-                                @endif
+
+@if ($card->is_active && ! $card->claimed_at)
+    <span class="inventory-badge inventory-badge-orange">
+        Needs Review
+    </span>
+@elseif ($card->is_active)
+    <span class="inventory-badge inventory-badge-green">
+        Active
+    </span>
+@else
+    <span class="inventory-badge inventory-badge-gray">
+        Inactive
+    </span>
+@endif
+
                             </td>
 
                             <td>
@@ -1323,6 +1673,71 @@
                     </div>
                 </section>
 
+@if (
+    !$selectedCard->claimed_at &&
+    $selectedCard->user_id === null &&
+    !$selectedCard->is_active &&
+    $selectedCard->activation_code_hash !== null
+)
+    <section class="nfc-detail-section">
+        <h3>Send Activation Email</h3>
+
+        <p style="font-size:13px;color:#64748b;line-height:1.6;">
+            Send a secure activation link to the customer.
+            The link expires after 14 days.
+        </p>
+
+        <form wire:submit="sendActivationInvitation">
+
+            <label
+                for="nfc-invitation-email"
+                style="display:block;margin:16px 0 8px;font-size:13px;font-weight:600;"
+            >
+                Customer Email
+            </label>
+
+            <input
+                id="nfc-invitation-email"
+                type="email"
+                wire:model="invitationEmail"
+                class="inventory-input"
+                placeholder="customer@example.com"
+                autocomplete="off"
+                required
+                style="width:100%;margin-bottom:12px;"
+            >
+
+            @error('invitationEmail')
+                <p style="color:#dc2626;font-size:12px;">
+                    {{ $message }}
+                </p>
+            @enderror
+
+            <button
+                type="submit"
+                class="inventory-provision-button"
+                wire:loading.attr="disabled"
+                wire:target="sendActivationInvitation"
+                style="width:100%;"
+            >
+                <span
+                    wire:loading.remove
+                    wire:target="sendActivationInvitation"
+                >
+                    Send Activation Email
+                </span>
+
+                <span
+                    wire:loading
+                    wire:target="sendActivationInvitation"
+                >
+                    Sending...
+                </span>
+            </button>
+        </form>
+    </section>
+@endif
+
                 <section class="nfc-detail-section">
                     <h3>Activation Progress</h3>
 
@@ -1360,8 +1775,9 @@
                 @elseif (! $selectedCard->claimed_at)
                     <div class="nfc-warning">
                         This card has not been claimed yet.
-                        The customer will need its activation code
-                        before linking and activating it.
+                        Send a secure activation email to the intended
+customer. The card can be linked and activated
+after a successful claim.
                     </div>
                 @endif
             </div>

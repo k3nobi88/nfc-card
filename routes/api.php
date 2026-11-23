@@ -25,36 +25,63 @@ Route::middleware('throttle:5,1')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
 });
 
-// Protected API routes
+
+/*
+|--------------------------------------------------------------------------
+| Protected API Routes
+|--------------------------------------------------------------------------
+*/
+
 Route::middleware('auth:sanctum')->group(function () {
 
-    // Get authenticated user
+    // Allow authenticated users to check their account.
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
 
-    // Logout
+    // Allow logout even when email is not verified.
     Route::post('/logout', [AuthController::class, 'logout']);
 
-    // Digital Business Card CRUD
-    Route::apiResource('digital-cards', DigitalCardController::class);
+    /*
+    |--------------------------------------------------------------------------
+    | Verified Users Only
+    |--------------------------------------------------------------------------
+    */
 
-    // Social Links CRUD API
-    Route::apiResource('digital-cards.social-links', SocialLinkController::class);
+    Route::middleware('verified')->group(function () {
 
-    // Custom Links CRUD API
-    Route::apiResource('digital-cards.custom-links', CustomLinkController::class);
+        // Digital Business Card CRUD
+        Route::apiResource(
+            'digital-cards',
+            DigitalCardController::class
+        );
 
-    // Secure NFC card claim.
-    // Only authenticated users can claim a physical card.
-    Route::post('nfc-cards/claim', NfcCardClaimController::class)
-        ->middleware('throttle:5,1')
-        ->name('nfc-cards.claim');
+        // Social Links CRUD
+        Route::apiResource(
+            'digital-cards.social-links',
+            SocialLinkController::class
+        );
 
-    // Physical NFC cards cannot be created or permanently deleted
-// through the regular user API.
-Route::apiResource('nfc-cards', NfcCardController::class)
-    ->except(['store', 'destroy']);
+        // Custom Links CRUD
+        Route::apiResource(
+            'digital-cards.custom-links',
+            CustomLinkController::class
+        );
 
+        // Secure NFC Card Claim
+        Route::post(
+            'nfc-cards/claim',
+            NfcCardClaimController::class
+        )
+            ->middleware('throttle:5,1')
+            ->name('nfc-cards.claim');
+
+        // Physical NFC Cards
+        Route::apiResource(
+            'nfc-cards',
+            NfcCardController::class
+        )->except(['store', 'destroy']);
+
+    });
 
 });

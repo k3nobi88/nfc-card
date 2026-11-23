@@ -220,6 +220,265 @@
 }
 
 
+    @include('pages.nfc-cards.gallery-polish-styles')
+
+/* ======================================
+   NFC CONNECT — OBSIDIAN LIME NFC CARDS
+   ====================================== */
+
+.nfc-studio {
+    --ink: #171B25;
+    --forest: #171B25;
+    --deep: #171B25;
+    --teal: #5078F7;
+    --coral: #D8FA53;
+    --muted: #647084;
+    --line: #E2E7EF;
+}
+
+/* Page heading */
+.nfc-studio .nfc-eyebrow {
+    color: #2957D4;
+}
+
+.nfc-studio .nfc-title {
+    color: #171B25;
+}
+
+.nfc-studio .nfc-subtitle,
+.nfc-studio .nfc-gallery-head p {
+    color: #647084;
+}
+
+.nfc-studio .nfc-title span,
+.nfc-studio .nfc-brand span {
+    color: #D8FA53;
+}
+
+/* Primary buttons */
+.nfc-studio .nfc-btn,
+.nfc-drawer-layer .nfc-btn {
+    background: #D8FA53;
+    border-color: #D8FA53;
+    color: #171B25;
+    box-shadow: none;
+}
+
+.nfc-studio .nfc-btn:hover,
+.nfc-drawer-layer .nfc-btn:hover {
+    background: #C6ED35;
+    border-color: #C6ED35;
+}
+
+/* Secondary buttons */
+.nfc-studio .nfc-btn.secondary,
+.nfc-drawer-layer .nfc-btn.secondary {
+    background: #FFFFFF;
+    border-color: #D5DCE6;
+    color: #171B25;
+}
+
+.nfc-studio .nfc-btn.secondary:hover,
+.nfc-drawer-layer .nfc-btn.secondary:hover {
+    background: #F4F6FA;
+    border-color: #BFC9D8;
+}
+
+/* Destructive actions remain red */
+.nfc-studio .nfc-btn.danger,
+.nfc-drawer-layer .nfc-btn.danger {
+    background: #FFF1F3;
+    border-color: #F1BFC9;
+    color: #B62B41;
+}
+
+.nfc-studio .nfc-btn.danger:hover,
+.nfc-drawer-layer .nfc-btn.danger:hover {
+    background: #FFE3E9;
+}
+
+/* Card gallery */
+.nfc-studio .nfc-item {
+    border-color: #E2E7EF;
+    box-shadow: 0 8px 28px rgba(23,27,37,.04);
+}
+
+.nfc-studio .nfc-item:hover {
+    border-color: #C2CBD9;
+    box-shadow: 0 15px 35px rgba(23,27,37,.08);
+}
+
+/* Physical NFC cards */
+.nfc-studio .nfc-physical.forest {
+    background: linear-gradient(
+        135deg,
+        #171B25 0%,
+        #252D3B 75%,
+        #303747 100%
+    );
+}
+
+.nfc-studio .nfc-physical.deep {
+    background: linear-gradient(
+        135deg,
+        #171B25 0%,
+        #263248 60%,
+        #364868 100%
+    );
+}
+
+.nfc-studio .nfc-physical.earth {
+    background: linear-gradient(
+        135deg,
+        #171B25 0%,
+        #303747 100%
+    );
+}
+
+.nfc-studio .nfc-physical::before {
+    border-color: rgba(216,250,83,.3);
+    box-shadow:
+        0 0 0 48px rgba(216,250,83,.035),
+        0 0 0 104px rgba(80,120,247,.035);
+}
+
+.nfc-studio .nfc-contactless {
+    color: #D8FA53;
+    background: rgba(216,250,83,.08);
+    border-color: rgba(216,250,83,.25);
+}
+
+.nfc-studio .nfc-card-copy span {
+    color: #B6BECD;
+}
+
+/* Warning cards get a distinct treatment */
+.nfc-studio .nfc-item.is-review .nfc-physical {
+    background: linear-gradient(
+        135deg,
+        #251D27,
+        #49303A
+    );
+    border-color: rgba(255,179,191,.35);
+}
+
+.nfc-studio .nfc-item.is-review .nfc-contactless {
+    color: #FFB3BF;
+    border-color: rgba(255,179,191,.3);
+}
+
+.nfc-studio .nfc-item.is-review .nfc-visual-status {
+    border-color: rgba(255,179,191,.45);
+    color: #FFD0D8;
+}
+
+/* Badges and guidance */
+.nfc-studio .nfc-count {
+    background: #E8EEFF;
+    border-color: #D4DEFF;
+    color: #2957D4;
+}
+
+.nfc-studio .nfc-status.active {
+    background: #E3F8E9;
+    color: #166C4E;
+}
+
+.nfc-studio .nfc-status.ready {
+    background: #FFF1D6;
+    color: #9A5800;
+}
+
+.nfc-studio .nfc-status.review {
+    background: #FFE8ED;
+    color: #B62B41;
+}
+
+.nfc-studio .nfc-status.neutral {
+    background: #E8EBF2;
+    color: #303747;
+}
+
+.nfc-studio .nfc-guidance {
+    background: #F4F6FA;
+    border-color: #E2E7EF;
+    color: #536074;
+}
+
+.nfc-studio .nfc-guidance.review {
+    background: #FFF1F3;
+    border-color: #F1BFC9;
+    color: #9F3348;
+}
+
+/* Claim / Link profile forms */
+.nfc-studio .nfc-claim,
+.nfc-studio .nfc-link-editor {
+    background: #FFFFFF;
+    border-color: #E2E7EF;
+}
+
+.nfc-studio .nfc-field label {
+    color: #303747;
+}
+
+.nfc-studio .nfc-input {
+    border-color: #D5DCE6;
+    color: #171B25;
+}
+
+.nfc-studio .nfc-input:focus {
+    outline: none;
+    border-color: #5078F7;
+    box-shadow: 0 0 0 3px rgba(80,120,247,.12);
+}
+
+/* Card details drawer */
+.nfc-drawer-layer {
+    --ink: #171B25;
+    --forest: #171B25;
+    --teal: #5078F7;
+    --muted: #647084;
+    --line: #E2E7EF;
+}
+
+.nfc-drawer-layer .nfc-drawer {
+    background: #F4F6FA;
+    color: #171B25;
+}
+
+.nfc-drawer-layer .nfc-drawer-hero {
+    background: linear-gradient(135deg,#171B25,#303747);
+}
+
+.nfc-drawer-layer .nfc-drawer-hero small {
+    color: #B6BECD;
+}
+
+.nfc-drawer-layer .nfc-detail,
+.nfc-drawer-layer .nfc-drawer-actions {
+    border-color: #E2E7EF;
+}
+
+.nfc-drawer-layer .nfc-detail-row dd {
+    color: #171B25;
+}
+
+.nfc-drawer-layer .nfc-check.done .nfc-check-icon {
+    background: #D8FA53;
+    color: #171B25;
+}
+
+.nfc-drawer-layer .nfc-drawer-footer-title {
+    color: #171B25;
+}
+
+.nfc-studio :is(a[href],button,select,input):focus-visible,
+.nfc-drawer-layer :is(a[href],button,select,input):focus-visible {
+    outline: 3px solid #5078F7;
+    outline-offset: 3px;
+}
+
     </style>
 
     @php
@@ -397,7 +656,7 @@
                         $profileName = $hasProfile ? $card->digitalCard->display_name : 'No profile linked';
                     @endphp
 
-                    <article class="nfc-item nfc-reveal" style="--delay:{{ 120 + min($loop->index * 65, 390) }}ms" wire:key="nfc-card-{{ $card->id }}" x-data="{ drawerOpen:false, rx:0, ry:0 }" x-on:keydown.escape.window="if (drawerOpen) { drawerOpen=false; $nextTick(() => $refs.detailsTrigger.focus()) }">
+                    <article class="nfc-item nfc-reveal {{ $needsReview ? 'is-review' : '' }}" style="--delay:{{ 120 + min($loop->index * 65, 390) }}ms" wire:key="nfc-card-{{ $card->id }}" x-data="{ drawerOpen:false, rx:0, ry:0 }" x-on:keydown.escape.window="if (drawerOpen) { drawerOpen=false; $nextTick(() => $refs.detailsTrigger.focus()) }">
                         <div class="nfc-item-body">
                             <div class="nfc-physical-wrap" aria-hidden="true">
                                 <div class="nfc-physical {{ $gradientClass }}" x-on:mousemove="if (window.matchMedia('(hover: hover)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) { const r=$el.getBoundingClientRect(); ry=(($event.clientX-r.left)/r.width-.5)*7; rx=-(($event.clientY-r.top)/r.height-.5)*5 }" x-on:mouseleave="rx=0;ry=0" x-bind:style="'transform:perspective(1000px) rotateX('+rx+'deg) rotateY('+ry+'deg) translateY('+(rx||ry?-3:0)+'px)'">
@@ -530,7 +789,12 @@
 
                                     <p class="nfc-drawer-note {{ $needsReview ? 'review' : '' }}">{{ $guidance }}</p>
 
-                                    <div class="nfc-drawer-actions" aria-label="Card actions">
+                                </div>
+                                <footer class="nfc-drawer-actions" aria-label="Card actions">
+                                    <div class="nfc-drawer-footer-title">
+                                        <span>Card actions</span>
+                                        <span>Changes take effect immediately</span>
+                                    </div>
                                         @if ($isReady)
                                             <a href="{{ route('nfc.redirect', $card->token) }}" target="_blank" rel="noopener noreferrer" class="nfc-btn">Open linked profile <span aria-hidden="true">&#8599;</span></a>
                                         @endif
@@ -546,8 +810,8 @@
                                         @elseif ($canActivate)
                                             <button type="button" class="nfc-btn" wire:click="toggleNfcStatus({{ $card->id }})" wire:confirm="Activate this NFC card now?" wire:loading.attr="disabled" wire:target="toggleNfcStatus({{ $card->id }})"><span wire:loading.remove wire:target="toggleNfcStatus({{ $card->id }})">Activate NFC</span><span wire:loading wire:target="toggleNfcStatus({{ $card->id }})">Activating...</span></button>
                                         @endif
-                                    </div>
-                                </div>
+
+                                </footer>
         </aside>
     </div>
 </template>

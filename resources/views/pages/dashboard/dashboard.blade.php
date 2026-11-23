@@ -103,6 +103,287 @@
         @media (max-width: 1150px) { .nh-main-grid { grid-template-columns: 1fr; } .nh-bottom-grid { grid-template-columns: 1fr; } }
         @media (max-width: 700px) { .nc-home { padding: 23px 16px 36px; } .nh-heading { align-items: flex-start; flex-direction: column; } .nh-main-grid, .nh-metrics { grid-template-columns: 1fr; } .nh-hero { padding: 23px; } .nh-noselection { grid-template-columns: 1fr; padding: 22px; } .nh-pill { max-width: 100%; } }
         @media (prefers-reduced-motion: reduce) { .nh-reveal, .nh-progress-fill { animation: none !important; } .nh-action, .nh-metric, .nh-metric-arrow, .nh-identity-card, .nh-link { transition: none !important; } .nh-action:hover, .nh-metric:hover, .nh-link:hover { transform: none !important; } }
+
+/* ==========================================
+   NFC CONNECT — OBSIDIAN LIME DASHBOARD V2
+   ========================================== */
+
+.nc-home {
+    --nh-ink: #171B25;
+    --nh-green: #171B25;
+    --nh-teal: #5078F7;
+    --nh-muted: #647084;
+    --nh-line: #E2E7EF;
+    --nh-surface: #FFFFFF;
+}
+
+/* Typography */
+.nc-home .nh-title {
+    color: #171B25;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+}
+
+.nc-home .nh-eyebrow,
+.nc-home .nh-section-kicker {
+    color: #2957D4;
+}
+
+.nc-home .nh-subtitle {
+    color: #647084;
+}
+
+.nc-home .nh-title-accent {
+    color: #D8FA53;
+    -webkit-text-stroke: 1px #171B25;
+}
+
+/* Cards */
+.nc-home .nh-card {
+    border: 1px solid #E2E7EF;
+    background: #FFFFFF;
+    border-radius: 18px;
+    box-shadow: 0 8px 28px rgba(23,27,37,.035);
+}
+
+/* Main hero */
+.nc-home .nh-hero {
+    background: linear-gradient(
+        125deg,
+        #171B25 0%,
+        #252D3B 70%,
+        #323E39 100%
+    );
+    border: 1px solid #303747;
+}
+
+.nc-home .nh-hero::before {
+    border-color: rgba(216,250,83,.28);
+    box-shadow:
+        0 0 0 62px rgba(216,250,83,.045),
+        0 0 0 132px rgba(80,120,247,.04);
+}
+
+.nc-home .nh-hero-kicker {
+    color: #D8FA53;
+}
+
+.nc-home .nh-hero-desc,
+.nc-home .nh-id-slug {
+    color: #B6BECD;
+}
+
+.nc-home .nh-identity-card {
+    background: linear-gradient(
+        135deg,
+        #303747,
+        #171B25
+    );
+    border: 1px solid rgba(216,250,83,.28);
+    box-shadow: 0 14px 30px rgba(0,0,0,.16);
+}
+
+.nc-home .nh-id-mark {
+    color: #D8FA53;
+}
+
+/* Buttons */
+.nc-home .nh-action-primary,
+.nc-home .nh-hero-button {
+    background: #D8FA53;
+    border-color: #D8FA53;
+    color: #171B25;
+    box-shadow: none;
+}
+
+.nc-home .nh-action-primary:hover,
+.nc-home .nh-hero-button:hover {
+    background: #C6ED35;
+    border-color: #C6ED35;
+    color: #171B25;
+}
+
+.nc-home .nh-ghost-link {
+    color: #F5F7FA;
+}
+
+.nc-home .nh-action:focus-visible,
+.nc-home .nh-metric:focus-visible,
+.nc-home .nh-link:focus-visible,
+.nc-home .nh-profile-link:focus-visible {
+    outline: 3px solid #5078F7;
+    outline-offset: 3px;
+}
+
+/* Progress */
+.nc-home .nh-progress-track {
+    background: #E8EBF2;
+}
+
+.nc-home .nh-progress-fill {
+    background: #171B25;
+}
+
+.nc-home .nh-step.done {
+    color: #171B25;
+}
+
+.nc-home .nh-step.done .nh-step-icon {
+    background: #D8FA53;
+    color: #171B25;
+}
+
+/* KPI cards */
+.nc-home .nh-metric {
+    transition:
+        transform 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.nc-home .nh-metric:nth-child(2) {
+    background: #D8FA53;
+    border-color: #D8FA53;
+}
+
+.nc-home .nh-metric:nth-child(3) {
+    background: #E8EEFF;
+    border-color: #E8EEFF;
+}
+
+.nc-home .nh-metric-icon {
+    background: #E8EEFF;
+    color: #2957D4;
+}
+
+.nc-home .nh-metric:nth-child(2) .nh-metric-icon {
+    background: rgba(23,27,37,.09);
+    color: #171B25;
+}
+
+.nc-home .nh-metric-label {
+    color: #536074;
+}
+
+.nc-home .nh-metric-number {
+    color: #171B25;
+}
+
+/* Quick actions */
+.nc-home .nh-link {
+    border-color: #E2E7EF;
+    color: #171B25;
+}
+
+.nc-home .nh-link:hover {
+    background: #F4F6FA;
+    border-color: #BFC9D8;
+}
+
+.nc-home .nh-link-icon {
+    background: #E8EEFF;
+    color: #2957D4;
+}
+
+.nc-home .nh-link-chevron,
+.nc-home .nh-text-link {
+    color: #2957D4;
+}
+
+/* Workspace */
+.nc-home .nh-pill {
+    background: #FFFFFF;
+    border-color: #E2E7EF;
+    color: #171B25;
+}
+
+.nc-home .nh-workspace-notice {
+    background: #E8EEFF;
+    border-color: #CBD7FF;
+    color: #243E87;
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+    .nc-home .nh-hero {
+        padding: 24px;
+        border-radius: 18px;
+    }
+
+    .nc-home .nh-metric {
+        padding: 20px;
+    }
+
+    .nc-home .nh-identity-card {
+        max-width: 100%;
+    }
+}
+
+/* Obsidian Lime — Profile Setup Refinement */
+
+.nc-home .nh-progress-next {
+    margin-top: auto;
+    padding-top: 24px;
+}
+
+.nc-home .nh-progress-next-heading {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 16px;
+    background: #F4F6FA;
+    border: 1px solid #E2E7EF;
+    border-radius: 14px;
+    margin-bottom: 12px;
+}
+
+.nc-home .nh-progress-next-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: #D8FA53;
+    color: #171B25;
+    font-weight: 800;
+}
+
+.nc-home .nh-progress-next-heading strong {
+    color: #171B25;
+    font-size: 13px;
+}
+
+.nc-home .nh-progress-next-heading p {
+    margin: 5px 0 0;
+    color: #647084;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.nc-home .nh-progress-next-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 46px;
+    padding: 12px 16px;
+    background: #171B25;
+    border-radius: 11px;
+    color: #FFFFFF;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: background 180ms ease;
+}
+
+.nc-home .nh-progress-next-button:hover {
+    background: #303747;
+}
+
+.nc-home .nh-progress-next-button:focus-visible {
+    outline: 3px solid #5078F7;
+    outline-offset: 3px;
+}
+
     </style>
 
     @php
@@ -111,12 +392,18 @@
         $featured = $this->featuredProfile;
         $publicProfile = $this->publicProfile;
         $firstName = strtok(trim(auth()->user()->name ?? ''), ' ') ?: 'there';
-        $steps = [
-            ['text' => 'Create a digital profile', 'complete' => $stats['profiles'] > 0],
-            ['text' => 'Claim an NFC card', 'complete' => $stats['claimed'] > 0],
-            ['text' => 'Link card to a profile', 'complete' => $stats['linked'] > 0],
-            ['text' => 'Activate the NFC card', 'complete' => $stats['activated'] > 0],
-        ];
+
+$steps = [
+    [
+        'text' => 'Create a digital profile',
+        'complete' => $stats['profiles'] > 0,
+    ],
+    [
+        'text' => 'Activate and share your digital profile',
+        'complete' => $publicProfile !== null,
+    ],
+];
+
         $doneSteps = collect($steps)->where('complete', true)->count();
         $completion = (int) round($doneSteps / count($steps) * 100);
     @endphp
@@ -124,7 +411,9 @@
     <header class="nh-heading nh-reveal">
         <div>
             <div class="nh-eyebrow">NFC Connect / My Dashboard</div>
-            <h1 class="nh-title">Welcome back, {{ $firstName }}<span style="color:#fa7657">.</span></h1>
+            <h1 class="nh-title">
+    Welcome back, {{ $firstName }}<span class="nh-title-accent">.</span>
+</h1>
             <p class="nh-subtitle">Your digital identity, NFC connections and next steps in one place.</p>
         </div>
         <span class="nh-pill"><span class="nh-dot"></span>{{ $account ? $account->name : 'Choose a workspace to get started' }}</span>
@@ -159,9 +448,13 @@
                 <h2>{{ $featured?->display_name ?: 'One tap. Every connection.' }}</h2>
                 <div class="nh-hero-desc">
                     @if ($featured)
-                        {{ $publicProfile ? 'Your profile is publicly accessible through your active NFC connection.' : 'Your profile has been created. Claim and activate an NFC card to make it publicly accessible.' }}
+
+{{ $publicProfile
+    ? 'Your profile is live! Share it using your QR code or profile link.'
+    : 'Your profile is not live yet. Enable it to start sharing.' }}
+
                     @else
-                        Create your first digital profile, then connect it to an NFC card to start sharing.
+                        Create your first digital profile and start sharing using a QR code or link. A physical NFC card is optional.
                     @endif
                 </div>
 
@@ -179,18 +472,36 @@
 
                 <div class="nh-hero-bottom">
                     <a class="nh-action nh-hero-button" href="{{ route('dashboard.digital-cards') }}">{{ $featured ? 'Manage my profile' : 'Create my profile' }} <span aria-hidden="true">↗</span></a>
-                    @if ($publicProfile)
-                        <a class="nh-ghost-link" href="{{ route('cards.show', $publicProfile->slug) }}" target="_blank" rel="noopener noreferrer">View live profile ↗</a>
-                    @else
-                        <a class="nh-ghost-link" href="{{ route('dashboard.nfc-cards') }}">Connect NFC card →</a>
-                    @endif
+
+
+@if ($publicProfile)
+    <a class="nh-ghost-link"
+       href="{{ route('cards.show', $publicProfile->slug) }}"
+       target="_blank"
+       rel="noopener noreferrer">
+        View live profile ↗
+    </a>
+
+    <a class="nh-ghost-link"
+       href="{{ route('cards.qrcode', ['slug' => $publicProfile->slug]) }}"
+       target="_blank"
+       rel="noopener noreferrer">
+        View QR Code ↗
+    </a>
+@else
+    <a class="nh-ghost-link"
+       href="{{ route('dashboard.digital-cards') }}">
+        Set up digital profile →
+    </a>
+@endif
+
                 </div>
             </section>
 
             <section class="nh-card nh-progress nh-reveal" style="--nh-delay:160ms" aria-label="NFC setup progress">
-                <span class="nh-section-kicker">Activation journey</span>
-                <h2>Let's get you connected</h2>
-                <p class="nh-progress-sub">Follow these steps to turn your profile into a working NFC connection.</p>
+                <span class="nh-section-kicker">Digital profile setup</span>
+                <h2>Get ready to share</h2>
+                <p class="nh-progress-sub">Complete these steps to make your digital profile ready to share. NFC cards are optional.</p>
                 <div class="nh-progress-score"><strong>{{ $completion }}%</strong><span>{{ $doneSteps }} of {{ count($steps) }} steps completed</span></div>
                 <div class="nh-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $completion }}" aria-label="Setup completion">
                     <div class="nh-progress-fill" style="--progress: {{ $completion }}%;"></div>
@@ -203,6 +514,45 @@
                         </div>
                     @endforeach
                 </div>
+
+<div class="nh-progress-next">
+    @if ($publicProfile)
+        <div class="nh-progress-next-heading">
+            <span class="nh-progress-next-icon">✓</span>
+            <div>
+                <strong>You're ready to connect!</strong>
+                <p>Your profile is live and ready to share.</p>
+            </div>
+        </div>
+
+        <a
+            href="{{ route('cards.qrcode', ['slug' => $publicProfile->slug]) }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="nh-progress-next-button"
+        >
+            View & Share QR Code
+            <span aria-hidden="true">↗</span>
+        </a>
+    @else
+        <div class="nh-progress-next-heading">
+            <span class="nh-progress-next-icon">→</span>
+            <div>
+                <strong>Keep building your profile</strong>
+                <p>Complete your setup to start sharing.</p>
+            </div>
+        </div>
+
+        <a
+            href="{{ route('dashboard.digital-cards') }}"
+            class="nh-progress-next-button"
+        >
+            Continue Setup
+            <span aria-hidden="true">→</span>
+        </a>
+    @endif
+</div>
+
             </section>
         </div>
 
@@ -242,11 +592,31 @@
                     <div><h2>Quick actions</h2><div class="nh-panel-copy">Everything you need to keep your profile updated</div></div>
                 </div>
                 <a class="nh-link" href="{{ route('dashboard.digital-cards') }}">
-                    <span class="nh-link-left"><span class="nh-link-icon" aria-hidden="true">✦</span><span><strong>Manage digital profile</strong><small>Update your identity, social links and contact details</small></span></span>
+                    <span class="nh-link-left">
+<span class="nh-link-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="20" height="20"
+         fill="none" stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="4"/>
+        <circle cx="9" cy="10" r="2"/>
+        <path d="M6 17c.5-2 2-3 3-3s2.5 1 3 3M14 9h4M14 13h4"/>
+    </svg>
+</span>
+<span><strong>Manage digital profile</strong><small>Update your identity, social links and contact details</small></span></span>
                     <span class="nh-link-chevron" aria-hidden="true">→</span>
                 </a>
                 <a class="nh-link" href="{{ route('dashboard.nfc-cards') }}">
-                    <span class="nh-link-left"><span class="nh-link-icon" aria-hidden="true">⌁</span><span><strong>Claim or manage NFC cards</strong><small>Enter activation code, link profile or change status</small></span></span>
+                    <span class="nh-link-left">
+<span class="nh-link-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="20" height="20"
+         fill="none" stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="3" width="16" height="18" rx="3"/>
+        <path d="M9 9c2 1.5 2 4.5 0 6"/>
+        <path d="M12 7c3 2.5 3 7.5 0 10"/>
+    </svg>
+</span>
+<span><strong>Claim or manage NFC cards</strong><small>Enter activation code, link profile or change status</small></span></span>
                     <span class="nh-link-chevron" aria-hidden="true">→</span>
                 </a>
                 <a class="nh-link" href="{{ route('dashboard.select-workspace') }}">
@@ -271,11 +641,11 @@
                             <span class="nh-card-tag {{ $validActive ? 'ready' : ($legacyWarning ? 'warn' : '') }}">{{ $legacyWarning ? 'Review status' : ($validActive ? 'Activated' : 'Needs setup') }}</span>
                         </div>
                     @empty
-                        <div class="nh-empty">No NFC cards in this workspace yet.<br>Claim your first card using its activation code.</div>
+                        <div class="nh-empty">No physical NFC cards yet.<br>NFC cards are optional — you can still share your digital profile using a QR code.</div>
                     @endforelse
                 </div>
                 @if (! $publicProfile && $stats['profiles'] > 0)
-                    <div style="margin-top:16px;color:#758b80;font-size:11px;line-height:1.7">Note: A digital profile is only public after it has a valid activated NFC connection.</div>
+                    <div style="margin-top:16px;color:#758b80;font-size:11px;line-height:1.7">Your profile is not publicly available. Please check that it is enabled in Digital Profiles.</div>
                 @endif
             </section>
         </div>

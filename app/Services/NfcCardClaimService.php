@@ -6,6 +6,7 @@ use App\Models\NfcCard;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Models\NfcActivationInvitation;
 
 class NfcCardClaimService
 {
@@ -80,6 +81,19 @@ if (
         'activation_code' => 'Invalid or already used activation code.',
     ]);
 }
+
+            // Prevent manual activation code claims when
+            // the card has been assigned through email.
+            $hasEmailInvitation = NfcActivationInvitation::query()
+                ->where('nfc_card_id', $card->id)
+                ->exists();
+
+            if ($hasEmailInvitation) {
+                throw ValidationException::withMessages([
+                    'activation_code' =>
+                        'This NFC card is reserved for email activation. Please use the invitation link.',
+                ]);
+            }
 
 
             // Assign owner and workspace.

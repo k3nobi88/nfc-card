@@ -6,6 +6,8 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Support\Facades\Notification;
 
 class AuthApiTest extends TestCase
 {
@@ -95,4 +97,56 @@ class AuthApiTest extends TestCase
         $this->getJson('/api/digital-cards')
             ->assertUnauthorized();
     }
+
+public function test_api_registration_sends_verification_email(): void
+{
+    Notification::fake();
+
+    $this->postJson('/api/register', [
+        'name' => 'API Verification User',
+        'email' => 'api-verify@example.test',
+        'password' => 'StrongPassword123!',
+        'password_confirmation' => 'StrongPassword123!',
+    ])->assertCreated();
+
+    $user = User::where('email', 'api-verify@example.test')
+        ->firstOrFail();
+
+    $this->assertNull($user->email_verified_at);
+
+    Notification::assertSentTo(
+        $user,
+        VerifyEmail::class
+    );
+}
+
+public function test_api_registration_creates_personal_workspace(): void
+{
+    $this->postJson('/api/register', [
+        'name' => 'API Workspace User',
+        'email' => 'api-workspace@example.test',
+        'password' => 'StrongPassword123!',
+        'password_confirmation' => 'StrongPassword123!',
+    ])->assertCreated();
+
+    $user = User::where(
+        'email',
+        'api-workspace@example.test'
+    )->firstOrFail();
+
+    $workspace = $user->accounts()->firstOrFail();
+
+    $this->assertSame('personal', $workspace->type);
+    $this->assertSame('active', $workspace->status);
+    $this->assertSame('owner', $workspace->pivot->role);
+
+    $this->assertSame(
+        "API Workspace User's Workspace",
+        $workspace->name
+    );
+
+    $this->assertSame(1, $user->accounts()->count());
+    $this->assertFalse((bool) $user->is_super_admin);
+}
+
 }

@@ -29,17 +29,15 @@ new #[Layout('layouts::dashboard')] class extends Component
         // Remember the selected workspace
         session()->put('active_account_id', $account->id);
 
-        // Redirect based on account type
-        if ($account->type === 'business') {
-            return $this->redirect(
-                route('dashboard.business'),
-                navigate: true
-            );
-        }
 
-        return $this->redirect(
-            route('dashboard'),
-            navigate: true
-        );
+$defaultRoute = $account->type === 'business'
+    ? route('dashboard.business')
+    : route('dashboard');
+
+return $this->redirectIntended(
+    default: $defaultRoute,
+    navigate: false
+);
+
     }
 };

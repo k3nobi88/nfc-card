@@ -98,7 +98,7 @@ class VCardApiTest extends TestCase
             ->assertOk();
     }
 
-public function test_profile_without_nfc_cannot_download_vcard(): void
+public function test_profile_without_nfc_can_download_vcard(): void
 {
     $user = \App\Models\User::factory()->create();
 
@@ -109,7 +109,11 @@ public function test_profile_without_nfc_cannot_download_vcard(): void
     ]);
 
     $this->get('/api/cards/vcard-without-nfc/vcard')
-        ->assertNotFound();
+    ->assertOk()
+    ->assertHeader(
+        'Content-Type',
+        'text/vcard; charset=utf-8'
+    );
 }
 
 }

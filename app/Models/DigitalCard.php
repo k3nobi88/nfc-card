@@ -24,6 +24,7 @@ class DigitalCard extends Model
         'phone',
         'website',
         'profile_photo',
+        'location',
         'theme',
         'is_active',
     ];
@@ -58,6 +59,7 @@ public function account(): BelongsTo
         return $this->hasMany(NfcCard::class);
     }
 
+
 public function scopePubliclyAccessible(Builder $query): Builder
 {
     return $query
@@ -66,24 +68,6 @@ public function scopePubliclyAccessible(Builder $query): Builder
             $query->whereNull('account_id')
                 ->orWhereHas('account', function (Builder $account) {
                     $account->where('status', 'active');
-                });
-        })
-        ->whereHas('nfcCards', function (Builder $nfcQuery) {
-            $nfcQuery
-                ->where('is_active', true)
-                ->whereNotNull('user_id')
-                ->whereNotNull('claimed_at')
-                ->where(function (Builder $workspaceQuery) {
-                    $workspaceQuery
-                        ->whereColumn(
-                            'nfc_cards.account_id',
-                            'digital_cards.account_id'
-                        )
-                        ->orWhere(function (Builder $legacyQuery) {
-                            $legacyQuery
-                                ->whereNull('nfc_cards.account_id')
-                                ->whereNull('digital_cards.account_id');
-                        });
                 });
         });
 }
