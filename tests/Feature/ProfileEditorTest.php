@@ -62,6 +62,61 @@ class ProfileEditorTest extends TestCase
         ]);
     }
 
+    public function test_fixed_layouts_render_preview_and_public_actions_and_preserve_classic_colors(): void
+    {
+        $user = User::factory()->create();
+        $account = $this->workspace($user);
+        $card = $this->card($user, $account);
+        $card->update([
+            'custom_primary_color' => '#123456',
+            'custom_secondary_color' => '#654321',
+            'contact_email' => 'hello@example.com',
+            'hero_cover' => 'covers/sample.jpg',
+            'hero_cover_mobile_x' => 13,
+            'hero_cover_desktop_y' => 79,
+        ]);
+        $card->customLinks()->create(['title' => 'Work', 'url' => 'https://example.com/work', 'is_active' => true]);
+        $card->customLinks()->create(['title' => 'Unsafe link', 'url' => 'javascript:void(0)', 'is_active' => true]);
+        $this->actingAs($user)->withSession(['active_account_id' => $account->id]);
+        $editor = Livewire::test('pages::profile-editor', ['card' => $card->id]);
+        foreach (['immersive_hero' => 'dp-cinema', 'bento' => 'dp-bento'] as $layout => $class) {
+            $editor->set('primaryColor', '#112233')->set('profileLayout', $layout)
+                ->assertSee($class)->call('saveProfile')->assertHasNoErrors();
+            $this->assertSame('#123456', $card->fresh()->custom_primary_color);
+            $this->assertSame('#654321', $card->fresh()->custom_secondary_color);
+            $response = $this->get(route('cards.show', $card->slug))->assertOk()
+                ->assertSee($class)->assertSee('mailto:hello@example.com')
+                ->assertSee('https://example.com/work')->assertDontSee('javascript:void(0)')
+                ->assertSee(route('cards.vcard', $card->slug))->assertSee(route('cards.qrcode', $card->slug));
+            if ($layout === 'immersive_hero') {
+                $response->assertSee('covers/sample.jpg')->assertSee('--mx:13%')->assertSee('--dy:79%');
+            }
+        }
+    }
+
+    public function test_cover_upload_discard_and_removal_preserve_the_profile_photo(): void
+    {
+        Storage::fake('public');
+        $user = User::factory()->create();
+        $account = $this->workspace($user);
+        $card = $this->card($user, $account);
+        $card->update(['profile_layout' => 'immersive_hero', 'profile_photo' => 'profiles/avatar.png']);
+        $this->actingAs($user)->withSession(['active_account_id' => $account->id]);
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAFElEQVR4nGOUK41jwAaYsIoOWgkAwS4BAY9uvawAAAAASUVORK5CYII=');
+        $editor = Livewire::test('pages::profile-editor', ['card' => $card->id]);
+        $editor->set('heroCover', UploadedFile::fake()->createWithContent('cover.png', $png))
+            ->set('heroCoverMobileZoom', 1.7)->set('heroCoverDesktopY', 85)
+            ->call('saveProfile')->assertHasNoErrors();
+        $path = $card->fresh()->hero_cover;
+        Storage::disk('public')->assertExists($path);
+        $this->get(route('cards.show', $card->slug))->assertSee($path)
+            ->assertSee('--mz:1.7')->assertSee('--dy:85%')->assertDontSee('profiles/avatar.png');
+        $editor->call('removeHeroCover')->call('discardChanges')->assertSet('removeHeroCoverRequested', false);
+        $editor->call('removeHeroCover')->call('saveProfile')->assertHasNoErrors();
+        Storage::disk('public')->assertMissing($path);
+        $this->get(route('cards.show', $card->slug))->assertDontSee('class="dp-cover"', false)->assertSee('profiles/avatar.png');
+    }
+
     public function test_editor_refuses_card_from_another_workspace(): void
     {
         $owner = User::factory()->create();

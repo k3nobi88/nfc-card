@@ -258,10 +258,6 @@ body {
         <div class="nc2-sidenote"><div class="nc2-sidenote-title">Development preview</div><p>NFC card inventory and provisioning are available for testing.</p></div>
         <div class="nc2-sidebar-bottom">
             <div class="nc2-nav-label" style="margin-top:0">Navigation</div>
-            <a href="{{ route('dashboard') }}" class="nc2-link">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>
-                Customer Dashboard
-            </a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="nc2-link nc2-logout"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5M15 12H3m10-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>Sign out</button>

@@ -24,10 +24,32 @@ new #[Layout('layouts::dashboard')] class extends Component
     public string $website = '';
     public string $location = '';
     public string $theme = 'forest';
+
+public string $profileLayout = 'classic';
+public string $profileStyle = 'gradient';
+public string $primaryColor = '#043C34';
+public string $secondaryColor = '#08725F';
+
     public ?string $existingPhoto = null;
-    public $photo = null;
-    public bool $removePhotoRequested = false;
-    public string $notice = '';
+public $photo = null;
+public bool $removePhotoRequested = false;
+
+// Immersive Hero Cover
+public ?string $existingHeroCover = null;
+public $heroCover = null;
+public bool $removeHeroCoverRequested = false;
+
+// Mobile Hero Cover Adjustment
+public int $heroCoverMobileX = 50;
+public int $heroCoverMobileY = 50;
+public float $heroCoverMobileZoom = 1.0;
+
+// Desktop Hero Cover Adjustment
+public int $heroCoverDesktopX = 50;
+public int $heroCoverDesktopY = 50;
+public float $heroCoverDesktopZoom = 1.0;
+
+public string $notice = '';
 
     public ?int $editingSocialId = null;
     public ?int $editingCustomId = null;
@@ -70,7 +92,51 @@ new #[Layout('layouts::dashboard')] class extends Component
         $this->location = $record->location ?? '';
         $this->theme = in_array($record->theme, ['forest', 'coral', 'midnight'], true)
             ? $record->theme : 'forest';
+
+$this->profileLayout = in_array(
+    $record->profile_layout,
+    ['classic', 'editorial', 'immersive_hero', 'bento'],
+    true
+) ? $record->profile_layout : 'classic';
+
+$this->profileStyle = in_array(
+    $record->profile_style,
+    ['plain', 'gradient'],
+    true
+) ? $record->profile_style : 'gradient';
+
+// Preserve the old theme colors for existing profiles.
+$defaultColors = match ($this->theme) {
+    'coral' => ['#69362F', '#C65F4A'],
+    'midnight' => ['#101E2D', '#2D405B'],
+    default => ['#043C34', '#08725F'],
+};
+
+$this->primaryColor = preg_match(
+    '/^#[0-9A-Fa-f]{6}$/',
+    (string) $record->custom_primary_color
+)
+    ? strtoupper($record->custom_primary_color)
+    : $defaultColors[0];
+
+$this->secondaryColor = preg_match(
+    '/^#[0-9A-Fa-f]{6}$/',
+    (string) $record->custom_secondary_color
+)
+    ? strtoupper($record->custom_secondary_color)
+    : $defaultColors[1];
+
         $this->existingPhoto = $record->profile_photo;
+$this->existingHeroCover = $record->hero_cover;
+
+$this->heroCoverMobileX = (int) ($record->hero_cover_mobile_x ?? 50);
+$this->heroCoverMobileY = (int) ($record->hero_cover_mobile_y ?? 50);
+$this->heroCoverMobileZoom = (float) ($record->hero_cover_mobile_zoom ?? 1.0);
+
+$this->heroCoverDesktopX = (int) ($record->hero_cover_desktop_x ?? 50);
+$this->heroCoverDesktopY = (int) ($record->hero_cover_desktop_y ?? 50);
+$this->heroCoverDesktopZoom = (float) ($record->hero_cover_desktop_zoom ?? 1.0);
+
     }
 
     public function saveProfile(): void
@@ -87,7 +153,41 @@ new #[Layout('layouts::dashboard')] class extends Component
             'website' => ['nullable', 'url:http,https', 'max:2048'],
             'location' => ['nullable', 'string', 'max:150'],
             'theme' => ['required', Rule::in(['forest', 'coral', 'midnight'])],
+
+'profileLayout' => [
+    'required',
+    Rule::in(['classic', 'editorial', 'immersive_hero', 'bento']),
+],
+'profileStyle' => [
+    'required',
+    Rule::in(['plain', 'gradient']),
+],
+'primaryColor' => [
+    'required',
+    'regex:/^#[0-9A-Fa-f]{6}$/',
+],
+'secondaryColor' => [
+    'required',
+    'regex:/^#[0-9A-Fa-f]{6}$/',
+],
+
+'heroCoverMobileX' => ['required', 'integer', 'between:0,100'],
+'heroCoverMobileY' => ['required', 'integer', 'between:0,100'],
+'heroCoverMobileZoom' => ['required', 'numeric', 'between:1,3'],
+
+'heroCoverDesktopX' => ['required', 'integer', 'between:0,100'],
+'heroCoverDesktopY' => ['required', 'integer', 'between:0,100'],
+'heroCoverDesktopZoom' => ['required', 'numeric', 'between:1,3'],
+
+
             'photo' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:5120', 'dimensions:max_width=8000,max_height=8000'],
+            'heroCover' => [
+    'nullable',
+    'image',
+    'mimes:jpeg,jpg,png,webp',
+    'max:5120',
+    'dimensions:max_width=8000,max_height=8000',
+],
         ]);
 
         $update = [
@@ -101,31 +201,105 @@ new #[Layout('layouts::dashboard')] class extends Component
             'website' => $data['website'] ?: null,
             'location' => $data['location'] ?: null,
             'theme' => $data['theme'],
+
+'profile_layout' => $data['profileLayout'],
+
+
+// Mobile Hero Cover Framing
+'hero_cover_mobile_x' => (int) $data['heroCoverMobileX'],
+'hero_cover_mobile_y' => (int) $data['heroCoverMobileY'],
+'hero_cover_mobile_zoom' => round((float) $data['heroCoverMobileZoom'], 2),
+
+// Desktop Hero Cover Framing
+'hero_cover_desktop_x' => (int) $data['heroCoverDesktopX'],
+'hero_cover_desktop_y' => (int) $data['heroCoverDesktopY'],
+'hero_cover_desktop_zoom' => round((float) $data['heroCoverDesktopZoom'], 2),
+
+
         ];
 
-        $oldPhoto = $record->profile_photo;
-        $newPhoto = null;
-        if ($this->photo) {
-            $newPhoto = $this->photo->store('digital-profiles/'.$record->id, 'public');
-            $update['profile_photo'] = $newPhoto;
-        } elseif ($this->removePhotoRequested) {
-            $update['profile_photo'] = null;
+
+        if ($data['profileLayout'] === 'classic') {
+            $update['profile_style'] = $data['profileStyle'];
+            $update['custom_primary_color'] = strtoupper($data['primaryColor']);
+            $update['custom_secondary_color'] = strtoupper($data['secondaryColor']);
         }
 
-        try {
-            $record->update($update);
-        } catch (\Throwable $e) {
-            if ($newPhoto) {
-                Storage::disk('public')->delete($newPhoto);
-            }
-            throw $e;
-        }
+$oldPhoto = $record->profile_photo;
+$oldHeroCover = $record->hero_cover;
 
-        if ($oldPhoto && ($newPhoto || $this->removePhotoRequested) && str_starts_with($oldPhoto, 'digital-profiles/')) {
-            Storage::disk('public')->delete($oldPhoto);
-        }
-        $this->photo = null;
-        $this->removePhotoRequested = false;
+$newPhoto = null;
+$newHeroCover = null;
+
+try {
+    // Existing profile photo
+    if ($this->photo) {
+        $newPhoto = $this->photo->store(
+            'digital-profiles/'.$record->id,
+            'public'
+        );
+
+        $update['profile_photo'] = $newPhoto;
+    } elseif ($this->removePhotoRequested) {
+        $update['profile_photo'] = null;
+    }
+
+    // New Immersive Hero cover
+    if ($this->heroCover) {
+        $newHeroCover = $this->heroCover->store(
+            'digital-profiles/'.$record->id.'/covers',
+            'public'
+        );
+
+        $update['hero_cover'] = $newHeroCover;
+    } elseif ($this->removeHeroCoverRequested) {
+        $update['hero_cover'] = null;
+    }
+
+    // Save profile changes
+    $record->update($update);
+
+} catch (\Throwable $e) {
+    // Remove newly uploaded files if saving fails
+    if ($newPhoto) {
+        Storage::disk('public')->delete($newPhoto);
+    }
+
+    if ($newHeroCover) {
+        Storage::disk('public')->delete($newHeroCover);
+    }
+
+    throw $e;
+}
+
+// Delete replaced or removed profile photo
+if (
+    $oldPhoto &&
+    ($newPhoto || $this->removePhotoRequested) &&
+    str_starts_with($oldPhoto, 'digital-profiles/')
+) {
+    Storage::disk('public')->delete($oldPhoto);
+}
+
+// Delete replaced or removed hero cover
+if (
+    $oldHeroCover &&
+    ($newHeroCover || $this->removeHeroCoverRequested) &&
+    str_starts_with(
+        $oldHeroCover,
+        'digital-profiles/'.$record->id.'/covers/'
+    )
+) {
+    Storage::disk('public')->delete($oldHeroCover);
+}
+
+// Reset upload state
+$this->photo = null;
+$this->removePhotoRequested = false;
+
+$this->heroCover = null;
+$this->removeHeroCoverRequested = false;
+
         $this->reloadFields($record->fresh());
         $this->notice = 'Profile changes saved successfully.';
         $this->dispatch('toast', type: 'success', message: $this->notice);
@@ -139,11 +313,28 @@ new #[Layout('layouts::dashboard')] class extends Component
         $this->notice = 'Photo will be removed when you save.';
     }
 
+    public function updatedHeroCover(): void
+    {
+        $this->removeHeroCoverRequested = false;
+    }
+
+    public function removeHeroCover(): void
+    {
+        $this->authorizedCard();
+
+        $this->heroCover = null;
+        $this->removeHeroCoverRequested = true;
+
+        $this->notice = 'Hero cover will be removed when you save.';
+    }
+
     public function discardChanges(): void
     {
         $this->reloadFields($this->authorizedCard());
         $this->photo = null;
         $this->removePhotoRequested = false;
+        $this->heroCover = null;
+        $this->removeHeroCoverRequested = false;
         $this->resetValidation();
         $this->notice = 'Unsaved changes discarded.';
     }

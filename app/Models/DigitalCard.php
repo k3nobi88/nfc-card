@@ -24,14 +24,37 @@ class DigitalCard extends Model
         'phone',
         'website',
         'profile_photo',
-        'location',
+'hero_cover',
+
+// Hero Cover Framing
+'hero_cover_mobile_x',
+'hero_cover_mobile_y',
+'hero_cover_mobile_zoom',
+'hero_cover_desktop_x',
+'hero_cover_desktop_y',
+'hero_cover_desktop_zoom',
+
+'location',
         'theme',
+        // Profile Appearance Customization
+'profile_layout',
+'profile_style',
+'custom_primary_color',
+'custom_secondary_color',
         'is_active',
     ];
 
     protected $casts = [
-        'is_active' => 'boolean',
-    ];
+    'is_active' => 'boolean',
+
+    'hero_cover_mobile_x' => 'integer',
+    'hero_cover_mobile_y' => 'integer',
+    'hero_cover_mobile_zoom' => 'float',
+
+    'hero_cover_desktop_x' => 'integer',
+    'hero_cover_desktop_y' => 'integer',
+    'hero_cover_desktop_zoom' => 'float',
+];
 
     public function user(): BelongsTo
     {
