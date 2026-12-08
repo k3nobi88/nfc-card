@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+    @vite('resources/js/app.js')
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ $card->display_name }} | NFC Connect</title>
 <meta name="description" content="Connect with {{ $card->display_name }} through NFC Connect.">
@@ -63,19 +64,336 @@
     }
 }
 
+/* NFC Connect — Classic Public Profile */
+
+.hero.nfc-layout-classic {
+    position: relative;
+    background: #ffffff;
+    color: #19232d;
+    padding: 0 22px 26px;
+    text-align: center;
+}
+
+/* Cover banner */
+.hero.nfc-layout-classic::before {
+    content: "";
+    display: block;
+    flex: none;
+    width: auto;
+    height: 140px;
+    margin: 0 -22px;
+    background:
+        radial-gradient(
+            circle at 80% 20%,
+            rgba(255,255,255,.22),
+            transparent 45%
+        ),
+        linear-gradient(
+            135deg,
+            var(--base),
+            var(--light)
+        );
+    border-radius: 0 0 20px 20px;
+}
+
+/* Brand inside cover */
+.hero.nfc-layout-classic .brand {
+    position: absolute;
+    top: 22px;
+    left: 22px;
+    color: #ffffff;
+    margin: 0;
+}
+
+/* Floating avatar */
+.hero.nfc-layout-classic .avatar {
+    position: relative;
+    z-index: 1;
+    width: 108px;
+    height: 108px;
+    flex: none;
+    margin: -51px auto 17px;
+    border: 5px solid #ffffff;
+    box-shadow: 0 8px 24px rgba(0,0,0,.12);
+}
+
+/* Profile information */
+.hero.nfc-layout-classic h1 {
+    color: #19232d;
+}
+
+.hero.nfc-layout-classic .role {
+    color: #344054;
+}
+
+.hero.nfc-layout-classic .company,
+.hero.nfc-layout-classic .location,
+.hero.nfc-layout-classic .bio {
+    color: #667085;
+}
+
+/* Buttons */
+.hero.nfc-layout-classic .save-contact {
+    background: #19232d;
+    color: #ffffff;
+}
+
+.hero.nfc-layout-classic .save-contact .cta-icon {
+    filter: brightness(0) invert(1);
+}
+
+.hero.nfc-layout-classic .secondary-action {
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    color: #19232d;
+}
+
+/* Desktop */
+@media (min-width: 980px) {
+    .hero.nfc-layout-classic {
+        padding: 0 39px 45px;
+        justify-content: flex-start;
+    }
+
+    .hero.nfc-layout-classic::before {
+        height: 190px;
+        margin: 0 -39px;
+    }
+
+    .hero.nfc-layout-classic .brand {
+        top: 30px;
+        left: 39px;
+    }
+}
+
+/* ==========================================
+   NFC CONNECT - BUSINESS CARD PUBLIC LAYOUT
+   Compact Identity + Contact CTA
+   ========================================== */
+
+.hero.nfc-layout-business_card {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 6px 15px;
+    align-content: start;
+    align-items: start;
+    text-align: left;
+    background: #ffffff;
+    color: #202a35;
+    padding: 23px 20px 28px;
+    border-top: 8px solid var(--base);
+}
+
+/* Branding */
+.hero.nfc-layout-business_card .brand {
+    grid-column: 1 / -1;
+    color: #202a35;
+    margin: 0 0 18px;
+}
+
+/* Profile photo */
+.hero.nfc-layout-business_card .avatar {
+    grid-column: 1;
+    grid-row: 2 / span 3;
+    width: 84px;
+    height: 84px;
+    margin: 0;
+    border-radius: 17px;
+    border: 3px solid #ffffff;
+    outline: 1px solid #dfe5eb;
+    box-shadow: 0 5px 15px rgba(0,0,0,.08);
+}
+
+/* Name and professional information */
+.hero.nfc-layout-business_card h1 {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 23px;
+    line-height: 1.2;
+    color: #202a35;
+    margin: 0;
+}
+
+.hero.nfc-layout-business_card .role {
+    grid-column: 2;
+    grid-row: 3;
+    color: #475467;
+    margin: 2px 0 0;
+}
+
+.hero.nfc-layout-business_card .company {
+    grid-column: 2;
+    grid-row: 4;
+    color: #667085;
+    margin: 0;
+}
+
+/* Full-width content */
+.hero.nfc-layout-business_card .location,
+.hero.nfc-layout-business_card .bio,
+.hero.nfc-layout-business_card .social-icons,
+.hero.nfc-layout-business_card .save-contact,
+.hero.nfc-layout-business_card .secondary-action {
+    grid-column: 1 / -1;
+}
+
+.hero.nfc-layout-business_card .location,
+.hero.nfc-layout-business_card .bio {
+    color: #667085;
+    text-align: left;
+}
+
+.hero.nfc-layout-business_card .bio {
+    max-width: none;
+    margin: 14px 0 6px;
+    line-height: 1.7;
+}
+
+.hero.nfc-layout-business_card .social-icons {
+    justify-content: flex-start;
+    margin: 15px 0 10px;
+}
+
+/* CTA buttons */
+.hero.nfc-layout-business_card .save-contact {
+    width: 100%;
+    max-width: none;
+    margin: 8px 0 0;
+    background: #202a35;
+    color: #ffffff;
+    border-bottom: 4px solid var(--base);
+}
+
+.hero.nfc-layout-business_card .save-contact .cta-icon {
+    filter: brightness(0) invert(1);
+}
+
+.hero.nfc-layout-business_card .secondary-action {
+    width: 100%;
+    max-width: none;
+    margin: 4px 0 0;
+    background: #f8fafc;
+    color: #202a35;
+    border: 1px solid #e4e9ef;
+}
+
+/* Desktop */
+@media (min-width: 980px) {
+    .hero.nfc-layout-business_card {
+        grid-template-columns: 105px minmax(0, 1fr);
+        padding: 38px 35px;
+        gap: 8px 18px;
+    }
+
+    .hero.nfc-layout-business_card .avatar {
+        width: 105px;
+        height: 105px;
+    }
+
+    .hero.nfc-layout-business_card h1 {
+        font-size: 28px;
+    }
+}
+
+/* Business Card - Public Color Style */
+
+.hero.nfc-layout-business_card {
+    border-top: 0;
+    background:
+        linear-gradient(
+            135deg,
+            var(--base),
+            var(--light)
+        ) top / 100% 11px no-repeat,
+        #ffffff;
+    padding-top: 30px;
+}
+
+.hero.nfc-layout-business_card .save-contact {
+    background: linear-gradient(
+        135deg,
+        var(--base),
+        var(--light)
+    );
+    color: #ffffff;
+}
+
 </style>
+@if(in_array($card->profile_layout, ['immersive_hero', 'bento'], true))
+    <link rel="stylesheet" href="{{ asset('css/digital-profile.css') }}">
+@endif
 </head>
-<body>
+<body @class(['dp-public' => in_array($card->profile_layout, ['immersive_hero', 'bento'], true)])>
 @php
     $initial = mb_strtoupper(mb_substr(trim($card->display_name),0,1));
     $photoUrl = $card->profile_photo
     ? asset('storage/' . ltrim($card->profile_photo, '/'))
     : null;
     $theme = in_array($card->theme,['coral','midnight'],true) ? $card->theme : 'forest';
+
+$profileLayout = in_array(
+    $card->profile_layout,
+    ['classic', 'editorial', 'immersive_hero', 'bento'],
+    true
+) ? $card->profile_layout : 'classic';
+
+$profileStyle = in_array(
+    $card->profile_style,
+    ['plain', 'gradient'],
+    true
+) ? $card->profile_style : 'gradient';
+
+$defaultColors = match ($theme) {
+    'coral' => ['#69362F', '#C65F4A'],
+    'midnight' => ['#101E2D', '#2D405B'],
+    default => ['#043C34', '#08725F'],
+};
+
+$validHex = fn ($color) =>
+    is_string($color) &&
+    preg_match('/^#[0-9A-Fa-f]{6}$/', $color);
+
+$primary = $validHex($card->custom_primary_color)
+    ? $card->custom_primary_color
+    : $defaultColors[0];
+
+$secondary = $validHex($card->custom_secondary_color)
+    ? $card->custom_secondary_color
+    : $defaultColors[1];
+
+$displaySecondary = $profileStyle === 'plain'
+    ? $primary
+    : $secondary;
+
     $safeWebsite = filled($card->website) && filter_var($card->website,FILTER_VALIDATE_URL) && in_array(strtolower(parse_url($card->website,PHP_URL_SCHEME) ?? ''),['http','https'],true);
 @endphp
-<main class="page">
-    <header class="hero {{ $theme }}">
+@if($profileLayout === 'editorial')
+
+    @include('cards.partials.editorial')
+@elseif(in_array($profileLayout, ['immersive_hero', 'bento'], true))
+    <main>
+        @include('cards.partials.digital-profile', [
+            'profile' => $card, 'displayName' => $card->display_name, 'avatar' => $photoUrl,
+            'jobTitle' => $card->job_title, 'company' => $card->company, 'location' => $card->location,
+            'bio' => $card->bio, 'contactEmail' => $card->contact_email, 'phone' => $card->phone,
+            'website' => $card->website,
+            'coverUrl' => $card->hero_cover ? asset('storage/'.ltrim($card->hero_cover, '/')) : null,
+            'heroCoverMobileX' => $card->hero_cover_mobile_x ?? 50,
+            'heroCoverMobileY' => $card->hero_cover_mobile_y ?? 50,
+            'heroCoverMobileZoom' => $card->hero_cover_mobile_zoom ?? 1,
+            'heroCoverDesktopX' => $card->hero_cover_desktop_x ?? 50,
+            'heroCoverDesktopY' => $card->hero_cover_desktop_y ?? 50,
+            'heroCoverDesktopZoom' => $card->hero_cover_desktop_zoom ?? 1,
+        ])
+    </main>
+
+@else
+<main class="page nfc-page-{{ $profileLayout }}"
+      style="--nfc-primary:{{ $primary }};--nfc-secondary:{{ $displaySecondary }}">
+    <header
+    class="hero {{ $theme }} nfc-layout-{{ $profileLayout }}"
+    style="--base:{{ $primary }};--light:{{ $displaySecondary }}"
+>
         <div class="brand">NFC Connect<em>.</em></div>
         <div class="avatar">@if($photoUrl)<img src="{{ $photoUrl }}" alt="Portrait of {{ $card->display_name }}">@else {{ $initial }} @endif</div>
         <h1>{{ $card->display_name }}</h1>
@@ -126,5 +444,6 @@
     </div>
     <footer class="footer">Powered by <strong>NFC Connect.</strong></footer>
 </main>
+@endif
 </body>
 </html>
