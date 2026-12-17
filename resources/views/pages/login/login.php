@@ -55,7 +55,15 @@ new class extends Component
         // Protect against session fixation
         session()->regenerate();
 
+// Redirect Super Admin directly to Platform Console.
+if (Auth::user()->is_super_admin === true) {
+    session()->forget('active_account_id');
 
+    return $this->redirect(
+        route('super-admin.dashboard'),
+        navigate: false
+    );
+}
 
         // Get all active accounts belonging to this user
         $accounts = Auth::user()

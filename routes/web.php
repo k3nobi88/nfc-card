@@ -28,7 +28,7 @@ Route::get('/activate/{token}', NfcActivationController::class)
 
 
 Route::livewire('/dashboard', 'pages::dashboard')
-    ->middleware(['auth', 'verified'])
+    ->middleware(['auth', 'verified', 'customer'])
     ->name('dashboard');
 
 
@@ -61,24 +61,24 @@ Route::post('/logout', function (Request $request) {
 
 
 Route::livewire('/dashboard/digital-cards', 'pages::digital-cards')
-    ->middleware(['auth', 'verified'])
+    ->middleware(['auth', 'verified', 'customer'])
     ->name('dashboard.digital-cards');
 
 
 Route::livewire('/dashboard/nfc-cards', 'pages::nfc-cards')
-    ->middleware(['auth', 'verified'])
+    ->middleware(['auth', 'verified', 'customer'])
     ->name('dashboard.nfc-cards');
 
 Route::livewire('/dashboard/business', 'pages::business')
-    ->middleware(['auth', 'verified'])
+    ->middleware(['auth', 'verified', 'customer'])
     ->name('dashboard.business');
 
 Route::livewire('/dashboard/business/team-members', 'pages::team-members')
-    ->middleware(['auth', 'verified'])
+    ->middleware(['auth', 'verified', 'customer'])
     ->name('dashboard.business.team-members');
 
 Route::livewire('/dashboard/select-workspace', 'pages::workspace-select')
-    ->middleware(['auth', 'verified'])
+    ->middleware(['auth', 'verified', 'customer'])
     ->name('dashboard.select-workspace');
 
 
@@ -93,7 +93,7 @@ Route::get('/team-invitations/{token}', [
     TeamInvitationController::class,
     'show',
 ])
-    ->middleware(['auth', 'throttle:30,1'])
+    ->middleware(['auth', 'customer', 'throttle:30,1'])
     ->where('token', '[a-f0-9]{64}')
     ->name('team-invitations.show');
 
@@ -102,7 +102,7 @@ Route::post('/team-invitations/{token}/accept', [
     TeamInvitationController::class,
     'accept',
 ])
-    ->middleware(['auth', 'throttle:5,1'])
+    ->middleware(['auth', 'customer', 'throttle:5,1'])
     ->where('token', '[a-f0-9]{64}')
     ->name('team-invitations.accept');
 
@@ -122,6 +122,18 @@ Route::livewire('/super-admin', 'pages::super-admin.overview')
 Route::livewire('/super-admin/nfc-inventory', 'pages::super-admin.nfc-inventory')
     ->middleware(['auth', 'verified', 'super.admin'])
     ->name('super-admin.nfc-inventory');
+
+Route::prefix('super-admin')->name('super-admin.')
+    ->middleware(['auth', 'verified', 'super.admin'])
+    ->group(function () {
+        Route::livewire('/customers', 'pages::super-admin.customers')->name('customers.index');
+        Route::livewire('/customers/{customerId}', 'pages::super-admin.customer-details')
+            ->whereNumber('customerId')->name('customers.show');
+
+        Route::livewire('/workspaces', 'pages::super-admin.workspaces')->name('workspaces.index');
+        Route::livewire('/workspaces/{workspaceId}', 'pages::super-admin.workspace-details')
+            ->whereNumber('workspaceId')->name('workspaces.show');
+    });
 
 /*
 |--------------------------------------------------------------------------
@@ -168,7 +180,7 @@ return redirect()
 // Dedicated Digital Profile Editor
 
 Route::livewire('/dashboard/digital-cards/{card}/edit', 'pages::profile-editor')
-    ->middleware(['auth', 'verified'])
+    ->middleware(['auth', 'verified', 'customer'])
     ->name('dashboard.digital-cards.edit');
 
 /*
@@ -181,7 +193,7 @@ Route::get(
     '/nfc/claim/{token}',
     \App\Http\Controllers\NfcInvitationController::class
 )
-    ->middleware(['auth', 'throttle:10,1'])
+    ->middleware(['auth', 'customer', 'throttle:10,1'])
     ->where('token', '[A-Za-z0-9]{64}')
     ->name('nfc.invitation.show');
 
@@ -189,6 +201,6 @@ Route::post(
     '/nfc/claim/{token}',
     [\App\Http\Controllers\NfcInvitationController::class, 'claim']
 )
-    ->middleware(['auth', 'verified', 'throttle:5,1'])
+    ->middleware(['auth', 'verified', 'customer', 'throttle:5,1'])
     ->where('token', '[A-Za-z0-9]{64}')
     ->name('nfc.invitation.claim');

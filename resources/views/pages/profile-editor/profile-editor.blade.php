@@ -226,6 +226,248 @@
     }
 }
 
+/* ==========================================
+   NFC CONNECT - CLASSIC PROFILE LAYOUT
+   Cover + Floating Avatar
+   ========================================== */
+
+.npe .npe-phone.npe-layout-classic {
+    background: #ffffff;
+}
+
+/* White profile content */
+.npe .npe-phone.npe-layout-classic .npe-phone-header {
+    position: relative;
+    background: #ffffff;
+    color: #19232d;
+    padding: 0 16px 25px;
+}
+
+/* Cover banner */
+.npe .npe-phone.npe-layout-classic .npe-phone-header::before {
+    content: "";
+    display: block;
+    height: 115px;
+    margin: 0 -16px;
+    background:
+        radial-gradient(
+            circle at 80% 20%,
+            rgba(255,255,255,.25),
+            transparent 45%
+        ),
+        linear-gradient(
+            135deg,
+            var(--phone-deep),
+            var(--phone-light)
+        );
+    border-radius: 0 0 17px 17px;
+}
+
+/* Floating profile photo */
+.npe .npe-phone.npe-layout-classic .npe-phone-avatar {
+    position: relative;
+    z-index: 1;
+    margin: -40px auto 14px;
+    width: 95px;
+    height: 95px;
+    border: 5px solid #ffffff;
+    box-shadow: 0 5px 18px rgba(0,0,0,.12);
+}
+
+/* Profile information */
+.npe .npe-phone.npe-layout-classic .npe-phone-header h2 {
+    color: #19232d;
+    margin-top: 5px;
+}
+
+.npe .npe-phone.npe-layout-classic .npe-phone-header strong {
+    color: #374151;
+}
+
+.npe .npe-phone.npe-layout-classic .npe-phone-header p {
+    color: #667085;
+}
+
+.npe .npe-phone.npe-layout-classic .npe-preview-bio {
+    line-height: 1.65;
+}
+
+/* Social icons */
+.npe .npe-phone.npe-layout-classic .npe-social-icons {
+    margin: 20px 0;
+    gap: 8px;
+}
+
+/* Save Contact */
+.npe .npe-phone.npe-layout-classic .npe-contact-btn {
+    background: #19232d;
+    color: #ffffff;
+    border-radius: 12px;
+}
+
+/* Secondary action */
+.npe .npe-phone.npe-layout-classic .npe-view-btn {
+    background: #f8fafc;
+    color: #19232d;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+/* Links section */
+.npe .npe-phone.npe-layout-classic .npe-phone-links {
+    margin: 0 8px 10px;
+    border-radius: 14px;
+}
+
+/* Desktop preview adjustment */
+.npe .npe-desktop-page-card
+.npe-phone.npe-layout-classic .npe-phone-header {
+    justify-content: flex-start;
+}
+
+/* ========================================
+   NFC CONNECT - BUSINESS CARD LAYOUT
+   Compact Identity + Contact CTA
+   ======================================== */
+
+.npe .npe-phone.npe-layout-business_card {
+    background: #ffffff;
+}
+
+.npe .npe-phone.npe-layout-business_card .npe-phone-header {
+    display: grid;
+    grid-template-columns: 74px minmax(0, 1fr);
+    column-gap: 14px;
+    row-gap: 6px;
+    align-content: start;
+    align-items: start;
+    text-align: left;
+    background: #ffffff;
+    color: #202a35;
+    padding: 22px 16px 20px;
+    border-top: 7px solid var(--phone-deep);
+}
+
+/* Profile picture on the left */
+.npe .npe-phone.npe-layout-business_card .npe-phone-avatar {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    width: 74px;
+    height: 74px;
+    margin: 0;
+    border: 3px solid #ffffff;
+    outline: 1px solid #dce5ed;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.08);
+}
+
+/* Identity on the right */
+.npe .npe-phone.npe-layout-business_card .npe-phone-header h2 {
+    grid-column: 2;
+    grid-row: 1;
+    color: #202a35;
+    font-size: 18px;
+    margin: 0;
+    line-height: 1.25;
+}
+
+.npe .npe-phone.npe-layout-business_card .npe-phone-header > strong {
+    grid-column: 2;
+    grid-row: 2;
+    color: #455468;
+    font-size: 11px;
+}
+
+.npe .npe-phone.npe-layout-business_card .npe-phone-header > p:not(.npe-loc):not(.npe-preview-bio) {
+    grid-column: 2;
+    grid-row: 3;
+    color: #718096;
+    margin: 0;
+}
+
+/* Full-width information */
+.npe .npe-phone.npe-layout-business_card .npe-loc,
+.npe .npe-phone.npe-layout-business_card .npe-preview-bio,
+.npe .npe-phone.npe-layout-business_card .npe-social-icons,
+.npe .npe-phone.npe-layout-business_card .npe-contact-btn,
+.npe .npe-phone.npe-layout-business_card .npe-view-btn {
+    grid-column: 1 / -1;
+}
+
+.npe .npe-phone.npe-layout-business_card .npe-loc,
+.npe .npe-phone.npe-layout-business_card .npe-preview-bio {
+    color: #667085;
+    text-align: left;
+    margin: 9px 0 0;
+}
+
+.npe .npe-phone.npe-layout-business_card .npe-social-icons {
+    justify-content: flex-start;
+    margin: 13px 0 5px;
+}
+
+/* Primary action */
+.npe .npe-phone.npe-layout-business_card .npe-contact-btn {
+    width: 100%;
+    margin: 5px 0 0;
+    background: var(--phone-deep);
+    color: #ffffff;
+    border-radius: 11px;
+}
+
+.npe .npe-phone.npe-layout-business_card .npe-view-btn {
+    width: 100%;
+    margin: 2px 0 0;
+    background: #f8fafc;
+    color: #202a35;
+    border: 1px solid #e4e9ef;
+}
+
+/* Content sections */
+.npe .npe-phone.npe-layout-business_card .npe-phone-links {
+    margin: 8px 10px 12px;
+    border-radius: 13px;
+}
+
+/* Desktop preview */
+.npe .npe-desktop-page-card
+.npe-phone.npe-layout-business_card .npe-phone-header {
+    display: grid;
+    grid-template-columns: 95px minmax(0, 1fr);
+    align-content: start;
+    justify-content: initial;
+}
+
+.npe .npe-desktop-page-card
+.npe-phone.npe-layout-business_card .npe-phone-avatar {
+    width: 95px;
+    height: 95px;
+    margin: 0;
+}
+
+/* Business Card - Color Style Enhancement */
+
+.npe .npe-phone.npe-layout-business_card .npe-phone-header {
+    border-top: 0;
+    background:
+        linear-gradient(
+            135deg,
+            var(--phone-deep),
+            var(--phone-light)
+        ) top / 100% 11px no-repeat,
+        #ffffff;
+    padding-top: 30px;
+}
+
+.npe .npe-phone.npe-layout-business_card .npe-contact-btn {
+    background: linear-gradient(
+        135deg,
+        var(--phone-deep),
+        var(--phone-light)
+    );
+    color: #ffffff;
+}
+
 </style>
 
     <script defer src="{{ asset('js/nfc-profile-photo-adjust.js') }}"></script>
@@ -238,11 +480,31 @@
         if (! $avatar && ! $removePhotoRequested && $existingPhoto) {
             $avatar = \Illuminate\Support\Facades\Storage::disk('public')->url($existingPhoto);
         }
-        $colors = match($theme) {
-            'coral' => ['#69362f','#c65f4a'],
-            'midnight' => ['#101e2d','#2d405b'],
-            default => ['#043c34','#08725f'],
-        };
+
+$coverUrl = null;
+if ($heroCover && $heroCover->isPreviewable()) {
+    $coverUrl = $heroCover->temporaryUrl();
+} elseif (!$removeHeroCoverRequested && $existingHeroCover) {
+    $coverUrl = asset('storage/'.ltrim($existingHeroCover, '/'));
+}
+
+$validHex = fn ($value) =>
+    is_string($value) &&
+    preg_match('/^#[0-9A-Fa-f]{6}$/', $value);
+
+$primary = $validHex($primaryColor)
+    ? $primaryColor
+    : '#043C34';
+
+$secondary = $validHex($secondaryColor)
+    ? $secondaryColor
+    : '#08725F';
+
+$colors = [
+    $primary,
+    $profileStyle === 'plain' ? $primary : $secondary,
+];
+
     @endphp
 
     <div class="npe-top">
@@ -250,7 +512,7 @@
         <div class="npe-top-actions">
             @if ($notice)<span class="npe-saved" role="status">✓ {{ $notice }}</span>@endif
             <button class="npe-button npe-light" type="button" wire:click="discardChanges">Discard</button>
-            <button class="npe-button npe-dark" type="submit" form="npe-main-form" wire:loading.attr="disabled" wire:target="saveProfile,photo"><svg class="npe-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span wire:loading.remove wire:target="saveProfile">Save Changes</span><span wire:loading wire:target="saveProfile">Saving...</span></button>
+            <button class="npe-button npe-dark" type="submit" form="npe-main-form" wire:loading.attr="disabled" wire:target="saveProfile,photo,heroCover"><svg class="npe-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span wire:loading.remove wire:target="saveProfile">Save Changes</span><span wire:loading wire:target="saveProfile">Saving...</span></button>
         </div>
     </div>
 
@@ -341,15 +603,308 @@
                     <div class="npe-section-header"><h2>Contact Details</h2><p>Make it easy for people to reach you directly.</p></div>
                     <div class="npe-stack"><div class="npe-field"><label for="npe-email">Contact Email</label><input id="npe-email" type="email" wire:model.live.debounce.400ms="contactEmail" placeholder="hello@example.com">@error('contactEmail')<small class="npe-error">{{ $message }}</small>@enderror</div><div class="npe-field"><label for="npe-phone">Phone Number</label><input id="npe-phone" wire:model.live.debounce.400ms="phone" maxlength="30" placeholder="+60 12 345 6789">@error('phone')<small class="npe-error">{{ $message }}</small>@enderror</div><div class="npe-field"><label for="npe-website">Website</label><input id="npe-website" type="url" wire:model.live.debounce.400ms="website" placeholder="https://yourwebsite.com">@error('website')<small class="npe-error">{{ $message }}</small>@enderror</div><p class="npe-info">Email and Call buttons will appear on your public profile when these fields are filled. Use the full https:// URL for websites.</p></div>
                 </div>
-                <div x-show="tab === 'appearance'" x-cloak>
-                    <div class="npe-section-header"><h2>Appearance</h2><p>Choose the look of your digital identity.</p></div>
-                    <div class="npe-themes">
-                        @foreach([['forest','Forest Green','#075548'],['coral','Warm Coral','#c65f4a'],['midnight','Midnight','#101e2d']] as [$key,$title,$color])
-                        <label class="npe-theme {{ $theme===$key?'active':'' }}"><input type="radio" wire:model.live="theme" value="{{ $key }}"><span class="npe-theme-swatch" style="background:{{ $color }}"></span><span>{{ $title }}</span></label>
-                        @endforeach
-                    </div>
-                    <p class="npe-info">Preview updates when you choose a theme. Save to apply it to your public profile.</p>
+
+<div x-show="tab === 'appearance'" x-cloak>
+    <div class="npe-section-header">
+        <h2>Appearance</h2>
+        <p>Personalise your digital profile.</p>
+    </div>
+
+    <div class="npe-stack">
+
+        <!-- Layout -->
+        <div class="npe-field">
+            <label>Choose Layout</label>
+
+            <div class="npe-themes">
+                @foreach([
+    ['classic', 'Classic'],
+    ['editorial', 'Editorial'],
+    ['immersive_hero', 'Immersive Hero'],
+    ['bento', 'Bento']
+] as [$key, $name])
+
+                    <label class="npe-theme {{ $profileLayout === $key ? 'active' : '' }}">
+                        <input
+                            type="radio"
+                            wire:model.live="profileLayout"
+                            value="{{ $key }}"
+                        >
+                        <span>{{ $name }}</span>
+                    </label>
+
+                @endforeach
+            </div>
+
+            @error('profileLayout')
+                <small class="npe-error">{{ $message }}</small>
+            @enderror
+        </div>
+
+{{-- IMMERSIVE HERO COVER SETTINGS --}}
+@if($profileLayout === 'immersive_hero')
+
+    <div class="npe-field">
+        <label for="npe-hero-cover">
+            Hero Cover Image
+        </label>
+
+        <p class="npe-info">
+            Upload a cinematic cover image for your
+            Immersive Hero layout. Your profile photo
+            will remain unchanged.
+        </p>
+
+        <div style="
+            margin-top:14px;
+            padding:16px;
+            border:1px solid #E2E8E5;
+            border-radius:16px;
+            background:#F8FAF9;
+        ">
+
+            {{-- Cover Preview --}}
+            @if($coverUrl)
+                <img data-hero-cover-source src="{{ $coverUrl }}" alt="Hero cover preview"
+                     style="display:block;width:100%;max-height:250px;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin-bottom:14px">
+                <small>{{ $heroCover ? 'New cover selected. Save Changes to publish it.' : 'Current hero cover' }}</small>
+            @else
+
+                <div style="
+                    height:160px;
+                    display:flex;
+                    flex-direction:column;
+                    align-items:center;
+                    justify-content:center;
+                    gap:10px;
+                    border-radius:12px;
+                    background:linear-gradient(
+                        135deg,
+                        #383D56,
+                        #171922 65%,
+                        #090A10
+                    );
+                    color:white;
+                    text-align:center;
+                ">
+                    <strong style="font-size:14px;">
+                        Cinematic Gradient
+                    </strong>
+
+                    <small style="color:#CED0DC;">
+                        Default hero background
+                    </small>
                 </div>
+
+            @endif
+
+{{-- Hero Cover Adjustment --}}
+@if($coverUrl)
+    <div style="margin-top:14px;">
+
+        <button
+            type="button"
+            id="npe-adjust-hero-cover"
+            class="npe-button npe-light"
+        >
+            Adjust Image
+        </button>
+
+        <p
+            id="npe-hero-adjust-status"
+            class="npe-info"
+            aria-live="polite"
+            style="margin-top:8px;"
+        ></p>
+
+    </div>
+@endif
+            {{-- Upload Input --}}
+            <div class="npe-field" style="margin-top:16px;">
+
+                <label for="npe-hero-cover">
+                    {{ $existingHeroCover || $heroCover
+                        ? 'Replace Cover'
+                        : 'Upload Cover' }}
+                </label>
+
+                <input
+                    id="npe-hero-cover"
+                    type="file"
+                    wire:model="heroCover"
+                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                    style="width:100%;"
+                >
+
+                <small>
+                    JPG, PNG or WebP. Maximum 5 MB.
+                    Portrait images are recommended for mobile.
+                </small>
+
+                <div wire:loading wire:target="heroCover">
+                    <small>Uploading cover...</small>
+                </div>
+
+                @error('heroCover')
+                    <small class="npe-error">
+                        {{ $message }}
+                    </small>
+                @enderror
+
+            </div>
+
+            {{-- Remove Cover --}}
+            @if(($existingHeroCover || $heroCover) && !$removeHeroCoverRequested)
+
+                <button
+                    type="button"
+                    class="npe-button npe-light"
+                    wire:click="removeHeroCover"
+                    style="margin-top:12px;"
+                >
+                    Remove Cover
+                </button>
+
+            @endif
+
+            @if($removeHeroCoverRequested)
+                <p class="npe-info" style="margin-top:12px;">
+                    Cover removal is pending.
+                    Press Save Changes to confirm.
+                    You can also select a new cover
+                    before saving.
+                </p>
+            @endif
+
+        </div>
+    </div>
+
+@endif
+
+
+@if($profileLayout === 'editorial')
+
+    <div class="npe-field">
+        <label>Editorial Palette</label>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;">
+
+            <div>
+                <div style="width:65px;height:55px;background:#F5F0E7;border:1px solid #DDD;border-radius:10px;"></div>
+                <small>Warm Cream</small>
+            </div>
+
+            <div>
+                <div style="width:65px;height:55px;background:#171717;border-radius:10px;"></div>
+                <small>Black</small>
+            </div>
+
+            <div>
+                <div style="width:65px;height:55px;background:#FFFFFF;border:1px solid #DDD;border-radius:10px;"></div>
+                <small>White</small>
+            </div>
+
+        </div>
+
+        <p class="npe-info" style="margin-top:15px;">
+            Editorial uses a curated cream-and-black palette
+            to maintain its signature visual identity.
+            Custom colors are not applied to this layout.
+        </p>
+    </div>
+
+@elseif(in_array($profileLayout, ['immersive_hero', 'bento'], true))
+    <p class="npe-info">
+        {{ $profileLayout === 'bento'
+            ? 'Bento pairs charcoal cards with a purple accent.'
+            : 'Immersive Hero pairs your cover with a dark gradient and white type.' }}
+    </p>
+@else
+
+        <!-- Style -->
+        <div class="npe-field">
+            <label>Color Style</label>
+
+            <div class="npe-themes">
+
+                <label class="npe-theme {{ $profileStyle === 'plain' ? 'active' : '' }}">
+                    <input
+                        type="radio"
+                        wire:model.live="profileStyle"
+                        value="plain"
+                    >
+                    <span>Plain</span>
+                </label>
+
+                <label class="npe-theme {{ $profileStyle === 'gradient' ? 'active' : '' }}">
+                    <input
+                        type="radio"
+                        wire:model.live="profileStyle"
+                        value="gradient"
+                    >
+                    <span>Gradient</span>
+                </label>
+
+            </div>
+        </div>
+
+        <!-- Custom Colors -->
+        <div class="npe-field">
+            <label>Customize Colors</label>
+
+            <div class="npe-grid">
+
+                <div class="npe-field">
+                    <label for="npe-primary-color">
+                        Primary Color
+                    </label>
+
+                    <input
+                        id="npe-primary-color"
+                        type="color"
+                        wire:model.live="primaryColor"
+                        style="width:70px;height:46px;padding:4px;cursor:pointer"
+                    >
+
+                    <small>{{ $primaryColor }}</small>
+
+                    @error('primaryColor')
+                        <small class="npe-error">{{ $message }}</small>
+                    @enderror
+                </div>
+
+                <div class="npe-field">
+                    <label for="npe-secondary-color">
+                        Secondary Color
+                    </label>
+
+                    <input
+                        id="npe-secondary-color"
+                        type="color"
+                        wire:model.live="secondaryColor"
+                        style="width:70px;height:46px;padding:4px;cursor:pointer"
+                        @disabled($profileStyle === 'plain')
+                    >
+
+                    <small>{{ $secondaryColor }}</small>
+
+                    @error('secondaryColor')
+                        <small class="npe-error">{{ $message }}</small>
+                    @enderror
+                </div>
+
+            </div>
+        </div>
+
+        <p class="npe-info">
+            Colors update in the preview when selected.
+            Save Changes to apply your settings to
+            the public digital profile.
+        </p>
+@endif
+    </div>
+</div>
+
                 <div x-show="tab === 'advanced'" x-cloak>
                     <div class="npe-section-header"><h2>Advanced Settings</h2><p>Change your profile address carefully.</p></div>
                     <div class="npe-field"><label for="npe-slug">Public URL Slug</label><div class="npe-url-prefix">/cards/ <input id="npe-slug" wire:model.live.debounce.400ms="slug" maxlength="100"></div>@error('slug')<small class="npe-error">{{ $message }}</small>@enderror</div><p class="npe-info">Changing the slug will change the direct profile URL. The permanent physical NFC redirect link stays the same.</p>
@@ -400,10 +955,19 @@
             </div>
         </section>
 
+        @include('pages.profile-editor.editorial-preview-styles')
+        <link rel="stylesheet" href="{{ asset('css/digital-profile.css') }}">
+
+@assets
+    <script
+        src="{{ asset('js/nfc-hero-cover-adjust.js') }}"
+        defer
+    ></script>
+@endassets
         <aside class="npe-preview-area" aria-label="Digital profile preview">
             <div class="npe-preview-label">● DIGITAL PROFILE PREVIEW <span>Draft view</span></div>
             <div class="npe-phone-wrap">
-                <div class="npe-phone" style="--phone-deep:{{ $colors[0] }};--phone-light:{{ $colors[1] }}">
+                <div class="npe-phone npe-layout-{{ $profileLayout }}" style="--phone-deep:{{ $colors[0] }};--phone-light:{{ $colors[1] }}">
                     @include('pages.profile-editor.preview-card-content')
                 </div>
             </div>
@@ -442,7 +1006,7 @@ A physical NFC card is optional. An enabled, publicly accessible profile can be 
                 </div>
                 <div class="npe-desktop-canvas">
                     <div class="npe-desktop-page-card">
-                        <div class="npe-phone" style="--phone-deep:{{ $colors[0] }};--phone-light:{{ $colors[1] }}">
+                        <div class="npe-phone npe-layout-{{ $profileLayout }}" style="--phone-deep:{{ $colors[0] }};--phone-light:{{ $colors[1] }}">
                             @include('pages.profile-editor.preview-card-content')
                         </div>
                     </div>
@@ -470,7 +1034,7 @@ A physical NFC card is optional. An enabled, publicly accessible profile can be 
         form="npe-main-form"
         class="npe-button npe-dark npe-mobile-submit"
         wire:loading.attr="disabled"
-        wire:target="saveProfile,photo"
+        wire:target="saveProfile,photo,heroCover"
     >
         <span wire:loading.remove wire:target="saveProfile">
             Save Changes

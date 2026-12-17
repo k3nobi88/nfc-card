@@ -228,6 +228,13 @@ body {
         background: #171B25;
         border-bottom: 1px solid #303747;
     }
+
+    .nc2-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nc2-links .nc2-link { min-height: 44px; }
+}
+
+@media (max-width: 420px) {
+    .nc2-topbar { flex-wrap: wrap; }
 }
 
     </style>
@@ -250,18 +257,20 @@ body {
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>
                 NFC Inventory
             </a>
-            <span class="nc2-link is-disabled" aria-disabled="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Customers</span>
-            <span class="nc2-link is-disabled" aria-disabled="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8h1m4 0h1M9 12h1m4 0h1M9 16h6"/></svg>Workspaces</span>
+            <a href="{{ route('super-admin.customers.index') }}" @class(['nc2-link', 'is-active' => request()->routeIs('super-admin.customers.*')]) @if(request()->routeIs('super-admin.customers.*')) aria-current="{{ request()->routeIs('super-admin.customers.index') ? 'page' : 'location' }}" @endif>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                Customers
+            </a>
+            <a href="{{ route('super-admin.workspaces.index') }}" @class(['nc2-link', 'is-active' => request()->routeIs('super-admin.workspaces.*')]) @if(request()->routeIs('super-admin.workspaces.*')) aria-current="{{ request()->routeIs('super-admin.workspaces.index') ? 'page' : 'location' }}" @endif>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8h1m4 0h1M9 12h1m4 0h1M9 16h6"/></svg>
+                Workspaces
+            </a>
         </nav>
 
         <div class="nc2-fill"></div>
-        <div class="nc2-sidenote"><div class="nc2-sidenote-title">Development preview</div><p>NFC card inventory and provisioning are available for testing.</p></div>
+        <div class="nc2-sidenote"><div class="nc2-sidenote-title">Development preview</div><p>Overview, NFC Inventory, Customers, and Workspaces are available for testing.</p></div>
         <div class="nc2-sidebar-bottom">
             <div class="nc2-nav-label" style="margin-top:0">Navigation</div>
-            <a href="{{ route('dashboard') }}" class="nc2-link">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>
-                Customer Dashboard
-            </a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="nc2-link nc2-logout"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5M15 12H3m10-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>Sign out</button>
@@ -273,7 +282,15 @@ body {
         <header class="nc2-topbar">
             <div class="nc2-top-left">
                 <div class="nc2-top-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/></svg></div>
-                <div><div class="nc2-breadcrumb">NFC Connect / Administration</div><div class="nc2-top-title">{{ request()->routeIs('super-admin.nfc-inventory') ? 'NFC Inventory' : 'Platform Overview' }}</div></div>
+                <div>
+                    <div class="nc2-breadcrumb">NFC Connect / Administration</div>
+                    <div class="nc2-top-title">{{ match (true) {
+                        request()->routeIs('super-admin.nfc-inventory') => 'NFC Inventory',
+                        request()->routeIs('super-admin.customers.*') => 'Customers',
+                        request()->routeIs('super-admin.workspaces.*') => 'Workspaces',
+                        default => 'Platform Overview',
+                    } }}</div>
+                </div>
             </div>
             <div class="nc2-actions">
                 <span class="nc2-dev">Development preview</span>
