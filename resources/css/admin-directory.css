@@ -1,0 +1,194 @@
+.admin-directory {
+    --directory-ink: #171b25;
+    --directory-muted: #536074;
+    --directory-line: #e2e7ef;
+    --directory-soft: #f4f6fa;
+    --directory-focus: #2957d4;
+    min-width: 0;
+    color: var(--directory-ink);
+    overflow-wrap: anywhere;
+}
+
+.admin-directory-heading { margin: 0 0 24px; }
+.admin-directory-heading h1 {
+    margin: 0;
+    font-size: clamp(1.625rem, 3vw, 1.875rem);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -.035em;
+}
+.admin-directory-heading p { margin: 8px 0 0; font-size: .875rem; color: var(--directory-muted); }
+
+.admin-directory-panel {
+    background: #fff;
+    border: 1px solid var(--directory-line);
+    border-radius: 18px;
+    box-shadow: 0 8px 28px rgba(23, 27, 37, .035);
+}
+.admin-directory-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--directory-line);
+}
+.admin-directory-toolbar label {
+    display: grid;
+    gap: 6px;
+    flex: 1 1 8rem;
+    min-width: 0;
+    max-width: 12rem;
+    font-size: .8125rem;
+    font-weight: 650;
+}
+.admin-directory-toolbar label:first-child { flex-basis: 15rem; max-width: 22rem; }
+.admin-directory-toolbar :is(input, select) {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    background: #fff;
+    border: 1px solid #a8b3c3;
+    border-radius: 10px;
+    color: var(--directory-ink);
+    font-size: .875rem;
+    font-weight: 400;
+}
+.admin-directory-toolbar :is(input, select):focus-visible {
+    outline: 2px solid var(--directory-focus);
+    outline-offset: 2px;
+}
+
+.admin-directory-panel-heading { margin: 0; padding: 18px 20px; font-size: 1.0625rem; font-weight: 750; }
+.admin-directory-table { width: 100%; border-collapse: collapse; text-align: left; font-size: .875rem; }
+.admin-directory-table th {
+    background: var(--directory-soft);
+    color: var(--directory-muted);
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .035em;
+    text-transform: uppercase;
+}
+.admin-directory-table :is(th, td) { padding: 12px 20px; vertical-align: middle; }
+.admin-directory-table td { border-top: 1px solid var(--directory-line); }
+.admin-directory-table tbody tr:focus-within { background: #f8faff; }
+.admin-directory-identity { width: 45%; }
+.admin-directory-identity > span { display: block; color: var(--directory-muted); margin-top: 2px; }
+.admin-directory-identity strong { font-weight: 700; }
+.admin-directory :is(.admin-directory-identity a, .admin-directory-back) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-inline: -6px;
+    padding-inline: 6px;
+    border-radius: 6px;
+    color: var(--directory-ink);
+    font-weight: 700;
+    text-decoration: none;
+}
+.admin-directory-identity a::after {
+    content: '';
+    flex: 0 0 6px;
+    height: 6px;
+    border: solid currentColor;
+    border-width: 1.5px 1.5px 0 0;
+    transform: rotate(45deg);
+}
+.admin-directory :is(.admin-directory-identity a, .admin-directory-back):is(:hover, :focus-visible) {
+    background: #d8fa53;
+}
+.admin-directory :is(.admin-directory-identity a, .admin-directory-back):focus-visible {
+    outline: 2px solid var(--directory-ink);
+    outline-offset: 2px;
+}
+.admin-directory-back { margin-block: -6px 8px; font-size: .875rem; }
+.admin-directory-mobile-label { display: none; }
+.admin-directory-badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #edf0f5;
+    color: #404b5e;
+    font-size: .75rem;
+    font-weight: 700;
+}
+.admin-directory-badge.is-positive { background: #edf6cf; color: #364415; }
+.admin-directory-facts { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 16px 0 0; }
+.admin-directory-facts dt { color: var(--directory-muted); font-size: .75rem; font-weight: 650; margin-bottom: 4px; }
+.admin-directory-facts dd { margin: 0; font-size: .875rem; }
+
+.admin-directory-loading {
+    margin: 0;
+    padding: 8px 20px;
+    background: #f0f6db;
+    color: var(--directory-ink);
+    font-size: .8125rem;
+}
+.admin-directory-empty { padding: 32px 20px; color: var(--directory-muted); font-size: .875rem; }
+.admin-directory-empty p { margin: 0; color: var(--directory-ink); font-weight: 700; }
+.admin-directory-empty span { display: block; margin-top: 4px; }
+
+.admin-directory-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 16px;
+    border-top: 1px solid var(--directory-line);
+    padding: 12px 20px;
+    color: var(--directory-muted);
+    font-size: .8125rem;
+}
+.admin-directory-pagination div { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-directory-pagination button {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 6px 12px;
+    border: 1px solid #a8b3c3;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--directory-ink);
+    font-weight: 650;
+    cursor: pointer;
+}
+.admin-directory-pagination button:hover:not(:disabled) { background: var(--directory-soft); }
+.admin-directory-pagination button:disabled { color: #697583; background: var(--directory-soft); cursor: default; }
+
+@media (max-width: 1000px) {
+    .admin-directory-table :is(th, td) { padding-inline: 14px; }
+}
+
+@media (max-width: 760px) {
+    .admin-directory-heading { margin-bottom: 18px; }
+    .admin-directory-toolbar, .admin-directory-panel-heading, .admin-directory-pagination { padding-inline: 14px; }
+    .admin-directory-table, .admin-directory-table tbody { display: block; }
+    .admin-directory-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    .admin-directory-table tr {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+        gap: 10px 12px;
+        padding: 12px 14px 16px;
+        border-top: 1px solid var(--directory-line);
+    }
+    .admin-directory-table td { min-width: 0; padding: 0; border: 0; }
+    .admin-directory-table .admin-directory-identity { grid-column: 1 / -1; width: auto; }
+    .admin-directory-mobile-label {
+        display: block;
+        margin-bottom: 3px;
+        color: var(--directory-muted);
+        font-size: .75rem;
+        font-weight: 650;
+    }
+}
+
+@media (max-width: 480px) {
+    .admin-directory-toolbar label:first-child { flex-basis: 100%; max-width: none; }
+    .admin-directory-toolbar label { max-width: none; }
+}

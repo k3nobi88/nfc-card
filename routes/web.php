@@ -123,6 +123,18 @@ Route::livewire('/super-admin/nfc-inventory', 'pages::super-admin.nfc-inventory'
     ->middleware(['auth', 'verified', 'super.admin'])
     ->name('super-admin.nfc-inventory');
 
+Route::prefix('super-admin')->name('super-admin.')
+    ->middleware(['auth', 'verified', 'super.admin'])
+    ->group(function () {
+        Route::livewire('/customers', 'pages::super-admin.customers')->name('customers.index');
+        Route::livewire('/customers/{customerId}', 'pages::super-admin.customer-details')
+            ->whereNumber('customerId')->name('customers.show');
+
+        Route::livewire('/workspaces', 'pages::super-admin.workspaces')->name('workspaces.index');
+        Route::livewire('/workspaces/{workspaceId}', 'pages::super-admin.workspace-details')
+            ->whereNumber('workspaceId')->name('workspaces.show');
+    });
+
 /*
 |--------------------------------------------------------------------------
 | Email Verification
